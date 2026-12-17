@@ -1,5 +1,7 @@
+
 import { Route, Routes } from 'react-router';
 import Layout from './components/layout/Layout';
+import ProtectedRoute from './components/auth/ProtectedRoute';
 
 import Inicio from './pages/publicas/Inicio';
 import Canchas from './pages/publicas/Canchas';
@@ -46,8 +48,23 @@ const App = () => {
         <Route path="/registro" element={<Registro />} />
         <Route path="/verificar" element={<VerificarCodigo />} />
 
-        <Route path="/mis-reservas" element={<MisReservas />} />
-        <Route path="/mis-compras" element={<MisCompras />} />
+        <Route
+          path="/mis-reservas"
+          element={
+            <ProtectedRoute>
+              <MisReservas />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/mis-compras"
+          element={
+            <ProtectedRoute>
+              <MisCompras />
+            </ProtectedRoute>
+          }
+        />
 
         <Route path="/tienda" element={<Tienda />} />
         <Route path="/tienda/:id" element={<DetalleProducto />} />
@@ -57,12 +74,59 @@ const App = () => {
         <Route path="/pago-pendiente" element={<PagoPendiente />} />
         <Route path="/pago-fallido" element={<PagoFallido />} />
 
-        <Route path="/admin" element={<AdminResumen />} />
-        <Route path="/admin/canchas" element={<AdminCanchas />} />
-        <Route path="/admin/reservas" element={<AdminReservas />} />
-        <Route path="/admin/usuarios" element={<AdminUsuarios />} />
-        <Route path="/admin/productos" element={<AdminProductos />} />
-        <Route path="/admin/ventas" element={<AdminVentas />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute admin>
+              <AdminResumen />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/canchas"
+          element={
+            <ProtectedRoute admin>
+              <AdminCanchas />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/reservas"
+          element={
+            <ProtectedRoute admin>
+              <AdminReservas />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/usuarios"
+          element={
+            <ProtectedRoute admin>
+              <AdminUsuarios />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/productos"
+          element={
+            <ProtectedRoute admin>
+              <AdminProductos />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/ventas"
+          element={
+            <ProtectedRoute admin>
+              <AdminVentas />
+            </ProtectedRoute>
+          }
+        />
 
         <Route path="*" element={<NotFound />} />
       </Route>
