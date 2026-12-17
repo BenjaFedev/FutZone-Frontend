@@ -1,7 +1,21 @@
+
 import { Container, Nav, Navbar } from 'react-bootstrap';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useNavigate } from 'react-router';
+import { useAuth } from '../../context/AuthContext';
 
 const Menu = () => {
+  const { usuario, autenticado, esAdmin, cerrarSesion } = useAuth();
+  const navigate = useNavigate();
+
+  const handleCerrarSesion = async () => {
+    try {
+      await cerrarSesion();
+      navigate('/');
+    } catch {
+      navigate('/');
+    }
+  };
+
   return (
     <Navbar bg="dark" data-bs-theme="dark" expand="lg" sticky="top">
       <Container>
@@ -16,9 +30,36 @@ const Menu = () => {
             <Nav.Link as={NavLink} to="/quienes-somos">Quiénes somos</Nav.Link>
             <Nav.Link as={NavLink} to="/contacto">Contacto</Nav.Link>
           </Nav>
+
           <Nav>
-            <Nav.Link as={NavLink} to="/login">Iniciar sesión</Nav.Link>
-            <Nav.Link as={NavLink} to="/registro">Registrarse</Nav.Link>
+            {!autenticado && (
+              <>
+                <Nav.Link as={NavLink} to="/login">Iniciar sesión</Nav.Link>
+                <Nav.Link as={NavLink} to="/registro">Registrarse</Nav.Link>
+              </>
+            )}
+
+            {autenticado && !esAdmin && (
+              <>
+                <Nav.Link as={NavLink} to="/mis-reservas">Mis Reservas</Nav.Link>
+                <Nav.Link as={NavLink} to="/mis-compras">Mis Compras</Nav.Link>
+              </>
+            )}
+
+            {autenticado && esAdmin && (
+              <Nav.Link as={NavLink} to="/admin">Panel Admin</Nav.Link>
+            )}
+
+            {autenticado && (
+              <>
+                <Navbar.Text className="mx-2">
+                  {usuario.nombre}
+                </Navbar.Text>
+                <Nav.Link onClick={handleCerrarSesion}>
+                  Cerrar sesión
+                </Nav.Link>
+              </>
+            )}
           </Nav>
         </Navbar.Collapse>
       </Container>
