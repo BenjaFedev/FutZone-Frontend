@@ -1,0 +1,72 @@
+.turnos__resumen {
+  margin: 0 0 0.75rem;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.turnos__grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 0.5rem;
+}
+
+.turnos__boton {
+  padding: 0.6rem 0;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background-color: var(--fondo);
+  color: var(--texto);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.turnos__boton:hover:not(:disabled) {
+  border-color: var(--verde);
+}
+
+.turnos__boton--elegido {
+  border-color: var(--verde);
+  background-color: var(--verde);
+  color: var(--fondo);
+}
+
+.turnos__boton--bloqueado {
+  color: #4b554f;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.turnos__leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1rem;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.turnos__leyenda > span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.turnos__punto {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--borde);
+  border-radius: 3px;
+  background-color: var(--fondo);
+}
+
+.turnos__punto--elegido {
+  border-color: var(--verde);
+  background-color: var(--verde);
+}
+
+.turnos__punto--bloqueado {
+  background-color: #4b554f;
+}
