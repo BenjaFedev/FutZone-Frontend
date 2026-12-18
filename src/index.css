@@ -1,0 +1,122 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --verde: #3ddc4a;
+  --verde-hover: #33c240;
+  --fondo: #0b0f0d;
+  --tarjeta: #141a17;
+  --borde: #222b26;
+  --texto: #f2f5f3;
+  --texto-suave: #9aa59f;
+  --rojo: #ff5c5c;
+  --radio: 12px;
+  --fuente: 'Montserrat', system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background-color: var(--fondo);
+  color: var(--texto);
+  font-family: var(--fuente);
+}
+
+.contenedor {
+  width: min(1200px, 100% - 2rem);
+  margin-inline: auto;
+  padding-block: 3rem;
+}
+
+.titulo-seccion {
+  margin: 0 0 2rem;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+}
+
+.titulo-seccion::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 4px;
+  margin-top: 0.5rem;
+  border-radius: 2px;
+  background-color: var(--verde);
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.4rem;
+  border: 2px solid var(--verde);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, transform 0.1s;
+}
+
+.boton:active {
+  transform: scale(0.97);
+}
+
+.boton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.boton-verde {
+  background-color: var(--verde);
+  color: var(--fondo);
+}
+
+.boton-verde:hover {
+  border-color: var(--verde-hover);
+  background-color: var(--verde-hover);
+}
+
+.boton-borde {
+  background-color: transparent;
+  color: var(--verde);
+}
+
+.boton-borde:hover {
+  background-color: var(--verde);
+  color: var(--fondo);
+}
+
+.boton-ancho {
+  width: 100%;
+}
+
+.mensaje {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background-color: var(--tarjeta);
+  color: var(--texto-suave);
+}
+
+.mensaje-error {
+  border-color: var(--rojo);
+  color: var(--rojo);
+}
+
+.cargando {
+  width: 40px;
+  height: 40px;
+  margin: 3rem auto;
+  border: 4px solid var(--borde);
+  border-top-color: var(--verde);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
