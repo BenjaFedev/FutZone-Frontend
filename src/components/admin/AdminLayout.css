@@ -1,10 +1,14 @@
 .admin {
   display: grid;
   grid-template-columns: 230px 1fr;
+  align-items: start;
   min-height: calc(100vh - 72px);
 }
 
 .admin__lateral {
+  position: sticky;
+  top: 72px;
+  min-height: calc(100vh - 72px);
   padding: 1.5rem 1rem;
   border-right: 1px solid var(--borde);
   background-color: var(--tarjeta);
@@ -34,6 +38,7 @@
   color: var(--texto-suave);
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   transition: background-color 0.2s, color 0.2s;
 }
 
@@ -63,7 +68,7 @@
 
 .admin-titulo {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: clamp(1.3rem, 4vw, 1.6rem);
   font-weight: 800;
 }
 
@@ -143,10 +148,14 @@
 @media (max-width: 900px) {
   .admin {
     grid-template-columns: 1fr;
+    min-height: auto;
   }
 
   .admin__lateral {
-    padding: 0.75rem 1rem;
+    top: 72px;
+    z-index: 50;
+    min-height: auto;
+    padding: 0.6rem 1rem;
     border-right: none;
     border-bottom: 1px solid var(--borde);
   }
@@ -157,14 +166,75 @@
 
   .admin__nav {
     flex-direction: row;
+    gap: 0.4rem;
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .admin__nav::-webkit-scrollbar {
+    display: none;
   }
 
   .admin__enlace {
     flex-shrink: 0;
+    gap: 0.5rem;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.85rem;
   }
 
   .admin__contenido {
-    padding: 1.5rem 1rem;
+    padding: 1.25rem 1rem 2rem;
+  }
+
+  .admin-panel {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-tabla thead {
+    display: none;
+  }
+
+  .admin-tabla,
+  .admin-tabla tbody,
+  .admin-tabla tr,
+  .admin-tabla td {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-tabla tr {
+    margin-bottom: 0.75rem;
+    padding: 0.25rem 0.9rem;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background-color: var(--fondo);
+  }
+
+  .admin-tabla tbody tr:hover {
+    background-color: var(--fondo);
+  }
+
+  .admin-tabla td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    text-align: right;
+  }
+
+  .admin-tabla tbody tr td:not(:last-child) {
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .admin-tabla td::before {
+    content: attr(data-label);
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: left;
+    text-transform: uppercase;
   }
 }
