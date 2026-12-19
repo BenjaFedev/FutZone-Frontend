@@ -120,3 +120,16 @@ body {
     transform: rotate(360deg);
   }
 }
+
+.boton-peligro {
+  padding: 0.45rem 1rem;
+  border-color: var(--rojo);
+  background-color: transparent;
+  color: var(--rojo);
+  font-size: 0.85rem;
+}
+
+.boton-peligro:hover {
+  background-color: var(--rojo);
+  color: var(--fondo);
+}
