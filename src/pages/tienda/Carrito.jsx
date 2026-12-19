@@ -1,8 +1,71 @@
-
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { Button, Spinner, Alert, Card, Row, Col } from 'react-bootstrap';
 import api from '../../helpers/api';
+import './Carrito.css';
+
+const CHECKOUT_STORAGE_KEY = 'futzone_checkout_request';
+
+const generarUUID = () => {
+  if (globalThis.crypto?.randomUUID) {
+    return globalThis.crypto.randomUUID();
+  }
+
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+  return [...bytes]
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('')
+    .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+};
+
+const obtenerCheckoutRequestId = (items) => {
+  const fingerprint = JSON.stringify(
+    items
+      .map((item) => ({
+        productoId: item.producto?._id,
+        cantidad: item.cantidad
+      }))
+      .sort((a, b) =>
+        String(a.productoId).localeCompare(String(b.productoId))
+      )
+  );
+
+  try {
+    const guardado = sessionStorage.getItem(CHECKOUT_STORAGE_KEY);
+
+    if (guardado) {
+      const checkout = JSON.parse(guardado);
+
+      if (
+        checkout.checkoutRequestId &&
+        checkout.fingerprint === fingerprint
+      ) {
+        return checkout.checkoutRequestId;
+      }
+    }
+
+    const checkoutRequestId = generarUUID();
+
+    sessionStorage.setItem(
+      CHECKOUT_STORAGE_KEY,
+      JSON.stringify({ checkoutRequestId, fingerprint })
+    );
+
+    return checkoutRequestId;
+  } catch {
+    return generarUUID();
+  }
+};
+
+const formatearPrecio = (precio) =>
+  Number(precio || 0).toLocaleString('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+    maximumFractionDigits: 0
+  });
 
 const Carrito = () => {
   const [carrito, setCarrito] = useState(null);
@@ -12,9 +75,8 @@ const Carrito = () => {
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
 
-  const cargarCarrito = async () => {
+  const cargarCarrito = useCallback(async () => {
     try {
-      setCargando(true);
       const respuesta = await api.get('/carrito');
       setCarrito(respuesta.data.carrito || respuesta.data);
       setError('');
@@ -23,27 +85,24 @@ const Carrito = () => {
     } finally {
       setCargando(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     cargarCarrito();
-  }, []);
+  }, [cargarCarrito]);
 
   const items = carrito?.items || [];
 
   const totalCalculado = items.reduce((total, item) => {
-    const producto = item.producto;
-    return total + (producto?.precio || 0) * item.cantidad;
+    const precio = item.producto?.precio || 0;
+    return total + precio * item.cantidad;
   }, 0);
 
   const total = carrito?.total ?? totalCalculado;
-
-  const formatearPrecio = (precio) =>
-    precio.toLocaleString('es-AR', {
-      style: 'currency',
-      currency: 'ARS',
-      maximumFractionDigits: 0
-    });
+  const cantidadProductos = items.reduce(
+    (cantidad, item) => cantidad + item.cantidad,
+    0
+  );
 
   const cambiarCantidad = async (productoId, cantidad) => {
     try {
@@ -71,8 +130,8 @@ const Carrito = () => {
       setMensaje('');
 
       const respuesta = await api.delete(`/carrito/items/${productoId}`);
-
       setCarrito(respuesta.data.carrito || respuesta.data);
+      setMensaje('Producto eliminado del carrito.');
     } catch (error) {
       setError(error.mensaje || 'No se pudo eliminar el producto.');
     } finally {
@@ -99,19 +158,26 @@ const Carrito = () => {
   };
 
   const irAPagar = async () => {
+    if (!items.length) {
+      setError('Tu carrito está vacío.');
+      return;
+    }
+
     try {
       setPagando(true);
       setError('');
       setMensaje('');
 
-      const respuesta = await api.post('/ordenes');
+      const checkoutRequestId = obtenerCheckoutRequestId(items);
+      const respuesta = await api.post('/ordenes', { checkoutRequestId });
 
       if (respuesta.data.checkout_url) {
         window.location.href = respuesta.data.checkout_url;
-      } else {
-        setError('El servidor no devolvió el enlace de pago.');
-        setPagando(false);
+        return;
       }
+
+      setError('El servidor no devolvió el enlace de pago.');
+      setPagando(false);
     } catch (error) {
       setError(
         error.response?.status === 409
@@ -126,161 +192,197 @@ const Carrito = () => {
 
   if (cargando) {
     return (
-      <section className="container py-5 text-center">
-        <Spinner animation="border" />
-        <p className="mt-3">Cargando carrito...</p>
-      </section>
+      <main className="carrito-pagina">
+        <div className="carrito-contenedor carrito-cargando">
+          <span className="carrito-spinner" aria-hidden="true" />
+          <p>Cargando carrito...</p>
+        </div>
+      </main>
     );
   }
 
   return (
-    <section className="container py-5">
-      <h1 className="mb-4">Mi carrito</h1>
+    <main className="carrito-pagina">
+      <div className="carrito-contenedor">
+        <header className="carrito-encabezado">
+          <div>
+            <span className="carrito-eyebrow">Tu compra</span>
+            <h1>Mi carrito</h1>
+            <p>Revisá tus productos antes de continuar.</p>
+          </div>
 
-      {error && <Alert variant="danger">{error}</Alert>}
-      {mensaje && <Alert variant="success">{mensaje}</Alert>}
+          <Link className="carrito-volver" to="/tienda">
+            Seguir comprando
+          </Link>
+        </header>
 
-      {items.length === 0 ? (
-        <div className="text-center py-5">
-          <h3>Tu carrito está vacío</h3>
-          <p className="text-muted">Agregá productos de nuestra tienda.</p>
-          <Button as={Link} to="/tienda" variant="primary">
-            Ir a la tienda
-          </Button>
-        </div>
-      ) : (
-        <>
-          <Row>
-            <Col lg={8}>
+        {error && (
+          <div className="carrito-mensaje carrito-mensaje--error" role="alert">
+            {error}
+          </div>
+        )}
+
+        {mensaje && (
+          <div className="carrito-mensaje carrito-mensaje--exito" role="status">
+            {mensaje}
+          </div>
+        )}
+
+        {items.length === 0 ? (
+          <section className="carrito-vacio">
+            <span className="carrito-vacio__icono" aria-hidden="true">
+              🛒
+            </span>
+            <h2>Tu carrito está vacío</h2>
+            <p>Cuando agregues productos, los vas a encontrar acá.</p>
+            <Link className="carrito-boton carrito-boton--verde" to="/tienda">
+              Explorar la tienda
+            </Link>
+          </section>
+        ) : (
+          <div className="carrito-layout">
+            <section className="carrito-lista" aria-label="Productos del carrito">
               {items.map((item) => {
                 const producto = item.producto;
                 const productoId = producto?._id;
-                const subtotal = (producto?.precio || 0) * item.cantidad;
+                const precio = producto?.precio || 0;
+                const subtotal = precio * item.cantidad;
                 const sinStock = producto?.stock === 0;
+                const bloqueado =
+                  pagando ||
+                  actualizando === productoId ||
+                  actualizando === 'todos';
 
                 return (
-                  <Card className="mb-3" key={productoId}>
-                    <Card.Body>
-                      <Row className="align-items-center">
-                        <Col xs={4} md={3}>
-                          <img
-                            src={producto?.imagen || '/placeholder.png'}
-                            alt={producto?.nombre}
-                            className="img-fluid rounded"
-                          />
-                        </Col>
+                  <article className="carrito-item" key={productoId}>
+                    <div className="carrito-item__imagen">
+                      <img
+                        src={producto?.imagen || '/placeholder.png'}
+                        alt={producto?.nombre || 'Producto'}
+                      />
+                    </div>
 
-                        <Col xs={8} md={9}>
-                          <h5>{producto?.nombre}</h5>
+                    <div className="carrito-item__contenido">
+                      <div className="carrito-item__cabecera">
+                        <div>
+                          <span className="carrito-item__categoria">
+                            {producto?.categoria || 'Producto'}
+                          </span>
+                          <h2>{producto?.nombre || 'Producto sin nombre'}</h2>
+                        </div>
 
-                          <p className="mb-1">
-                            Precio unitario: {formatearPrecio(producto?.precio || 0)}
-                          </p>
+                        <button
+                          className="carrito-eliminar"
+                          type="button"
+                          disabled={bloqueado}
+                          onClick={() => eliminarProducto(productoId)}
+                          aria-label={`Eliminar ${producto?.nombre || 'producto'}`}
+                        >
+                          Eliminar
+                        </button>
+                      </div>
 
-                          <p className="mb-2">
-                            Subtotal: {item.cantidad} × {formatearPrecio(producto?.precio || 0)} ={' '}
-                            <strong>{formatearPrecio(subtotal)}</strong>
-                          </p>
+                      <p className="carrito-item__precio">
+                        Precio unitario: {formatearPrecio(precio)}
+                      </p>
 
-                          {sinStock && (
-                            <Alert variant="danger" className="py-1">
-                              Sin stock
-                            </Alert>
-                          )}
+                      <p className="carrito-item__subtotal">
+                        Subtotal{' '}
+                        <strong>{formatearPrecio(subtotal)}</strong>
+                      </p>
 
-                          <div className="d-flex align-items-center gap-2 flex-wrap">
-                            <Button
-                              variant="outline-secondary"
-                              size="sm"
-                              disabled={
-                                item.cantidad <= 1 ||
-                                actualizando === productoId ||
-                                pagando
-                              }
-                              onClick={() =>
-                                cambiarCantidad(productoId, item.cantidad - 1)
-                              }
-                            >
-                              −
-                            </Button>
+                      {sinStock && (
+                        <p className="carrito-stock carrito-stock--agotado">
+                          Este producto está sin stock.
+                        </p>
+                      )}
 
-                            <span>{item.cantidad}</span>
+                      <div className="carrito-cantidad">
+                        <span>Cantidad</span>
+                        <div className="carrito-cantidad__controles">
+                          <button
+                            type="button"
+                            disabled={item.cantidad <= 1 || bloqueado}
+                            onClick={() =>
+                              cambiarCantidad(productoId, item.cantidad - 1)
+                            }
+                            aria-label="Disminuir cantidad"
+                          >
+                            −
+                          </button>
 
-                            <Button
-                              variant="outline-secondary"
-                              size="sm"
-                              disabled={
-                                item.cantidad >= producto?.stock ||
-                                actualizando === productoId ||
-                                pagando
-                              }
-                              onClick={() =>
-                                cambiarCantidad(productoId, item.cantidad + 1)
-                              }
-                            >
-                              +
-                            </Button>
+                          <output aria-live="polite">{item.cantidad}</output>
 
-                            <Button
-                              variant="outline-danger"
-                              size="sm"
-                              disabled={actualizando === productoId || pagando}
-                              onClick={() => eliminarProducto(productoId)}
-                            >
-                              Eliminar
-                            </Button>
-                          </div>
-                        </Col>
-                      </Row>
-                    </Card.Body>
-                  </Card>
+                          <button
+                            type="button"
+                            disabled={
+                              item.cantidad >= producto?.stock || bloqueado
+                            }
+                            onClick={() =>
+                              cambiarCantidad(productoId, item.cantidad + 1)
+                            }
+                            aria-label="Aumentar cantidad"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
                 );
               })}
-            </Col>
+            </section>
 
-            <Col lg={4}>
-              <Card>
-                <Card.Body>
-                  <h4>Resumen de compra</h4>
+            <aside className="carrito-resumen">
+              <span className="carrito-eyebrow">Detalle</span>
+              <h2>Resumen de compra</h2>
 
-                  <p>Productos: {items.reduce((suma, item) => suma + item.cantidad, 0)}</p>
+              <div className="carrito-resumen__linea">
+                <span>
+                  Productos ({cantidadProductos})
+                </span>
+                <span>{formatearPrecio(total)}</span>
+              </div>
 
-                  <h3>{formatearPrecio(total)}</h3>
+              <div className="carrito-resumen__total">
+                <span>Total</span>
+                <strong>{formatearPrecio(total)}</strong>
+              </div>
 
-                  <Button
-                    variant="success"
-                    className="w-100 mt-3"
-                    disabled={pagando || actualizando !== null}
-                    onClick={irAPagar}
-                  >
-                    {pagando ? 'Preparando el pago...' : 'Ir a pagar'}
-                  </Button>
+              <p className="carrito-resumen__nota">
+                El envío y cualquier costo adicional se informan antes de
+                confirmar el pago.
+              </p>
 
-                  <Button
-                    variant="outline-secondary"
-                    className="w-100 mt-2"
-                    as={Link}
-                    to="/tienda"
-                    disabled={pagando}
-                  >
-                    Seguir comprando
-                  </Button>
+              <button
+                className="carrito-boton carrito-boton--verde carrito-boton--ancho"
+                type="button"
+                disabled={pagando || actualizando !== null}
+                onClick={irAPagar}
+              >
+                {pagando ? 'Preparando el pago...' : 'Ir a pagar'}
+              </button>
 
-                  <Button
-                    variant="outline-danger"
-                    className="w-100 mt-2"
-                    onClick={vaciarCarrito}
-                    disabled={pagando || actualizando !== null}
-                  >
-                    Vaciar carrito
-                  </Button>
-                </Card.Body>
-              </Card>
-            </Col>
-          </Row>
-        </>
-      )}
-    </section>
+              <Link
+                className="carrito-boton carrito-boton--borde carrito-boton--ancho"
+                to="/tienda"
+              >
+                Seguir comprando
+              </Link>
+
+              <button
+                className="carrito-boton carrito-boton--peligro carrito-boton--ancho"
+                type="button"
+                disabled={pagando || actualizando !== null}
+                onClick={vaciarCarrito}
+              >
+                Vaciar carrito
+              </button>
+            </aside>
+          </div>
+        )}
+      </div>
+    </main>
   );
 };
 
