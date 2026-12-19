@@ -1,0 +1,44 @@
+.mis-reservas__pestanias {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.mis-reservas__pestania {
+  margin-bottom: -1px;
+  padding: 0.7rem 1rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--texto-suave);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mis-reservas__pestania:hover {
+  color: var(--texto);
+}
+
+.mis-reservas__pestania--activa {
+  border-bottom-color: var(--verde);
+  color: var(--texto);
+}
+
+.mis-reservas__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.mis-reservas__vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.mis-reservas__vacio p {
+  margin: 0;
+}
