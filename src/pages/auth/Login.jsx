@@ -1,8 +1,8 @@
-
 import { useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router';
 import { Alert, Button, Container, Form, Spinner } from 'react-bootstrap';
 import { useAuth } from '../../context/AuthContext';
+import './Login.css';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -21,7 +21,6 @@ const Login = () => {
 
     try {
       const respuesta = await iniciarSesion(email, password);
-
       const destino = location.state?.from?.pathname;
 
       if (respuesta.usuario.rol === 'admin') {
@@ -32,22 +31,18 @@ const Login = () => {
     } catch (err) {
       if (err.response?.data?.codigo === 'NO_VERIFICADO') {
         setError('Tu cuenta todavía no está verificada. Revisá tu correo.');
-        return;
-      }
-
-      if (err.response?.data?.codigo === 'SUSPENDIDO') {
+      } else if (err.response?.data?.codigo === 'SUSPENDIDO') {
         setError('Tu cuenta está suspendida. Contactá al administrador.');
-        return;
+      } else {
+        setError(err.mensaje || 'No se pudo iniciar sesión.');
       }
-
-      setError(err.mensaje || 'No se pudo iniciar sesión.');
     } finally {
       setCargando(false);
     }
   };
 
   return (
-    <Container className="py-5" style={{ maxWidth: '500px' }}>
+    <Container className="fz-login py-5">
       <h1 className="mb-4">Iniciar sesión</h1>
 
       {error && <Alert variant="danger">{error}</Alert>}
@@ -63,7 +58,7 @@ const Login = () => {
           />
         </Form.Group>
 
-        <Form.Group className="mb-4">
+        <Form.Group className="mb-2">
           <Form.Label>Contraseña</Form.Label>
           <Form.Control
             type="password"
@@ -73,11 +68,13 @@ const Login = () => {
           />
         </Form.Group>
 
-        <Button
-          type="submit"
-          className="w-100"
-          disabled={cargando}
-        >
+        <div className="text-end mb-4">
+          <Link to="/recuperar-password" className="text-success">
+            ¿Olvidaste tu contraseña?
+          </Link>
+        </div>
+
+        <Button type="submit" className="w-100" disabled={cargando}>
           {cargando ? (
             <>
               <Spinner size="sm" className="me-2" />

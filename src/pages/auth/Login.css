@@ -1,0 +1,91 @@
+.fz-login {
+  min-height: 80vh;
+  color: #f5f7f5;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  max-width: 650px !important;
+}
+
+.fz-login h1 {
+  width: 100%;
+  margin-bottom: 30px;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.fz-login form {
+  width: 100%;
+  padding: 35px;
+  background: #141a17;
+  border: 1px solid #29372d;
+  border-radius: 14px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+}
+
+.fz-login .form-label {
+  color: #e5ebe6;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.fz-login .form-control {
+  background-color: #202923;
+  color: #ffffff;
+  border: 1px solid #39483e;
+  border-radius: 8px;
+  padding: 12px 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.fz-login .form-control:focus {
+  background-color: #202923;
+  color: #ffffff;
+  border-color: #38b66a;
+  box-shadow: 0 0 0 0.2rem rgba(56, 182, 106, 0.18);
+}
+
+.fz-login .btn {
+  padding: 13px;
+  margin-top: 12px;
+  font-weight: 600;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: none;
+  background-color: #28a745;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.fz-login .btn:hover {
+  background-color: #218838;
+  transform: translateY(-1px);
+}
+
+.fz-login a {
+  color: #38b66a;
+}
+
+.fz-login a:hover {
+  color: #58d184;
+}
+
+.fz-login .alert {
+  width: 100%;
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .fz-login {
+    padding: 30px 16px !important;
+  }
+
+  .fz-login h1 {
+    font-size: 2rem;
+  }
+
+  .fz-login form {
+    padding: 24px 18px;
+  }
+}
