@@ -339,3 +339,68 @@
 .admin-contador b {
   color: var(--texto);
 }
+
+
+.admin-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.admin-accion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--texto-suave);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+}
+
+.admin-accion:hover:not(:disabled) {
+  border-color: var(--verde);
+  color: var(--verde);
+}
+
+.admin-accion--peligro:hover:not(:disabled) {
+  border-color: var(--rojo);
+  color: var(--rojo);
+}
+
+.admin-accion:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.admin-accion span {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .admin-acciones {
+    width: 100%;
+  }
+
+  .admin-acciones .admin-accion {
+    flex: 1;
+    flex-direction: column;
+    gap: 0.25rem;
+    height: auto;
+    padding: 0.5rem 0.25rem;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .admin-acciones .admin-accion span {
+    display: inline;
+  }
+}
