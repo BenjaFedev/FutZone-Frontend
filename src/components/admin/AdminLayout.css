@@ -1,0 +1,170 @@
+.admin {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  min-height: calc(100vh - 72px);
+}
+
+.admin__lateral {
+  padding: 1.5rem 1rem;
+  border-right: 1px solid var(--borde);
+  background-color: var(--tarjeta);
+}
+
+.admin__lateral-titulo {
+  margin: 0 0 1rem 0.75rem;
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.admin__enlace {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: 8px;
+  color: var(--texto-suave);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.admin__enlace:hover {
+  background-color: var(--fondo);
+  color: var(--texto);
+}
+
+.admin__enlace.active {
+  background-color: var(--verde);
+  color: var(--fondo);
+}
+
+.admin__contenido {
+  min-width: 0;
+  padding: 2rem;
+}
+
+.admin-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-titulo {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.admin-subtitulo {
+  margin: 0.25rem 0 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.admin-panel {
+  padding: 1.25rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background-color: var(--tarjeta);
+}
+
+.admin-tabla-contenedor {
+  overflow-x: auto;
+}
+
+.admin-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.admin-tabla th {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--borde);
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-tabla td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--borde);
+  vertical-align: middle;
+}
+
+.admin-tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-tabla tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.pastilla {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pastilla--verde {
+  background-color: rgba(61, 220, 74, 0.15);
+  color: var(--verde);
+}
+
+.pastilla--roja {
+  background-color: rgba(255, 92, 92, 0.15);
+  color: var(--rojo);
+}
+
+.pastilla--gris {
+  background-color: rgba(154, 165, 159, 0.15);
+  color: var(--texto-suave);
+}
+
+@media (max-width: 900px) {
+  .admin {
+    grid-template-columns: 1fr;
+  }
+
+  .admin__lateral {
+    padding: 0.75rem 1rem;
+    border-right: none;
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .admin__lateral-titulo {
+    display: none;
+  }
+
+  .admin__nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .admin__enlace {
+    flex-shrink: 0;
+  }
+
+  .admin__contenido {
+    padding: 1.5rem 1rem;
+  }
+}
