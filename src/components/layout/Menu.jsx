@@ -98,6 +98,7 @@ const Menu = () => {
                     <Link to="/admin" onClick={cerrarTodo}>Panel admin</Link>
                   ) : (
                     <>
+                    <Link to="/mi-cuenta" onClick={cerrarTodo}>Mi cuenta</Link>
                       <Link to="/mis-reservas" onClick={cerrarTodo}>Mis reservas</Link>
                       <Link to="/mis-compras" onClick={cerrarTodo}>Mis compras</Link>
                     </>

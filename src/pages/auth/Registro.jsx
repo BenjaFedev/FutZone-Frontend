@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Alert, Button, Container, Form, Spinner } from 'react-bootstrap';
 import api from '../../helpers/api';
+import './Registro.css';
 
 const Registro = () => {
   const navigate = useNavigate();
@@ -56,7 +57,7 @@ const Registro = () => {
   };
 
   return (
-    <Container className="py-5" style={{ maxWidth: '600px' }}>
+    <Container className="fz-registro py-5">
       <h1 className="mb-4">Crear cuenta</h1>
 
       {error && <Alert variant="danger">{error}</Alert>}

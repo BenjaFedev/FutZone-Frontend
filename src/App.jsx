@@ -14,9 +14,11 @@ import NotFound from './pages/publicas/NotFound';
 import Login from './pages/auth/Login';
 import Registro from './pages/auth/Registro';
 import VerificarCodigo from './pages/auth/VerificarCodigo';
+import RecuperarPassword from './pages/auth/RecuperarPassword';
 
 import MisReservas from './pages/cliente/MisReservas';
 import MisCompras from './pages/cliente/MisCompras';
+import MiCuenta from './pages/cliente/MiCuenta';
 
 import Tienda from './pages/tienda/Tienda';
 import DetalleProducto from './pages/tienda/DetalleProducto';
@@ -47,6 +49,7 @@ const App = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Registro />} />
         <Route path="/verificar" element={<VerificarCodigo />} />
+        <Route path="/recuperar-password" element={<RecuperarPassword />} />
 
         <Route
           path="/mis-reservas"
@@ -62,6 +65,15 @@ const App = () => {
           element={
             <ProtectedRoute>
               <MisCompras />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/mi-cuenta"
+          element={
+            <ProtectedRoute>
+              <MiCuenta />
             </ProtectedRoute>
           }
         />
