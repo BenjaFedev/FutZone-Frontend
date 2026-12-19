@@ -1,6 +1,7 @@
+
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
-import { FaFutbol, FaShoppingCart, FaRegUser, FaBars, FaTimes, FaChevronDown } from 'react-icons/fa';
+import { FaShoppingCart, FaRegUser, FaBars, FaTimes, FaChevronDown } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import './Menu.css';
 
@@ -50,8 +51,11 @@ const Menu = () => {
     <header className="menu">
       <nav className="menu__contenido">
         <Link to="/" className="menu__logo" onClick={cerrarTodo}>
-          <FaFutbol className="menu__logo-icono" />
-          <span>Fut<span className="menu__logo-verde">Zone</span></span>
+          <img
+            src="/futzone-logo.png"
+            alt="FutZone - Inicio"
+            className="menu__logo-imagen"
+          />
         </Link>
 
         <ul className={`menu__enlaces ${menuAbierto ? 'menu__enlaces--abierto' : ''}`}>
@@ -98,7 +102,7 @@ const Menu = () => {
                     <Link to="/admin" onClick={cerrarTodo}>Panel admin</Link>
                   ) : (
                     <>
-                    <Link to="/mi-cuenta" onClick={cerrarTodo}>Mi cuenta</Link>
+                      <Link to="/mi-cuenta" onClick={cerrarTodo}>Mi cuenta</Link>
                       <Link to="/mis-reservas" onClick={cerrarTodo}>Mis reservas</Link>
                       <Link to="/mis-compras" onClick={cerrarTodo}>Mis compras</Link>
                     </>
