@@ -1,12 +1,13 @@
 import { Outlet } from 'react-router';
 import Menu from './Menu';
 import Footer from './Footer';
+import './Layout.css';
 
 const Layout = () => {
   return (
-    <div className="d-flex flex-column min-vh-100">
+    <div className="layout">
       <Menu />
-      <main className="flex-grow-1">
+      <main className="layout__contenido">
         <Outlet />
       </main>
       <Footer />
