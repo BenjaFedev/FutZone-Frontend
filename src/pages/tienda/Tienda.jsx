@@ -1,9 +1,8 @@
-
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Alert, Button, Card, Col, Form, Row, Spinner } from 'react-bootstrap';
 import api from '../../helpers/api';
 import { useAuth } from '../../context/AuthContext';
+import './Tienda.css';
 
 const categorias = [
   { valor: '', nombre: 'Todos' },
@@ -107,139 +106,198 @@ const Tienda = () => {
     }
   };
 
+  const limpiarFiltros = () => {
+    setBusqueda('');
+    setCategoria('');
+    setOrden('');
+  };
+
   return (
-    <section className="container py-5">
-      <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-        <div>
-          <h1>Tienda FutZone</h1>
-          <p className="text-muted mb-0">
-            Todo lo que necesitás para tu próximo partido.
-          </p>
-        </div>
+    <main className="tienda-page">
+      <div className="tienda-page__contenedor">
+        <header className="tienda-encabezado">
+          <div>
+            <span className="tienda-encabezado__etiqueta">
+              FutZone · Tienda deportiva
+            </span>
+            <h1>Prepará tu próximo partido</h1>
+            <p>
+              Encontrá pelotas, indumentaria y accesorios para jugar.
+            </p>
+          </div>
 
-        <Button as={Link} to="/carrito" variant="outline-primary">
-          Ver carrito
-        </Button>
-      </div>
+          <Link className="tienda-boton tienda-boton--borde" to="/carrito">
+            <span aria-hidden="true">🛒</span>
+            Ver carrito
+          </Link>
+        </header>
 
-      <Form.Control
-        type="search"
-        placeholder="Buscar productos..."
-        value={busqueda}
-        onChange={(e) => setBusqueda(e.target.value)}
-        className="mb-3"
-      />
+        <section className="tienda-herramientas" aria-label="Buscar y filtrar productos">
+          <label className="tienda-busqueda">
+            <span className="tienda-busqueda__icono" aria-hidden="true">
+              ⌕
+            </span>
+            <input
+              type="search"
+              placeholder="Buscar productos..."
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              aria-label="Buscar productos"
+            />
+          </label>
 
-      <div className="d-flex flex-wrap gap-2 mb-3">
-        {categorias.map((item) => (
-          <Button
-            key={item.valor}
-            variant={categoria === item.valor ? 'primary' : 'outline-primary'}
-            onClick={() => setCategoria(item.valor)}
-          >
-            {item.nombre}
-          </Button>
-        ))}
-      </div>
+          <div className="tienda-filtros">
+            <div className="tienda-categorias" aria-label="Filtrar por categoría">
+              {categorias.map((item) => (
+                <button
+                  key={item.valor}
+                  type="button"
+                  className={`tienda-categoria ${
+                    categoria === item.valor ? 'tienda-categoria--activa' : ''
+                  }`}
+                  aria-pressed={categoria === item.valor}
+                  onClick={() => setCategoria(item.valor)}
+                >
+                  {item.nombre}
+                </button>
+              ))}
+            </div>
 
-      <div className="d-flex justify-content-end mb-4">
-        <Form.Select
-          value={orden}
-          onChange={(e) => setOrden(e.target.value)}
-          style={{ maxWidth: '220px' }}
-          aria-label="Ordenar productos"
-        >
-          <option value="">Ordenar por</option>
-          <option value="precio_asc">Menor precio</option>
-          <option value="precio_desc">Mayor precio</option>
-          <option value="nombre">Nombre</option>
-        </Form.Select>
-      </div>
+            <label className="tienda-orden">
+              <span>Ordenar por</span>
+              <select
+                value={orden}
+                onChange={(e) => setOrden(e.target.value)}
+                aria-label="Ordenar productos"
+              >
+                <option value="">Relevancia</option>
+                <option value="precio_asc">Menor precio</option>
+                <option value="precio_desc">Mayor precio</option>
+                <option value="nombre">Nombre</option>
+              </select>
+            </label>
+          </div>
+        </section>
 
-      {error && <Alert variant="danger">{error}</Alert>}
-      {mensaje && <Alert variant="success">{mensaje}</Alert>}
+        {error && (
+          <div className="tienda-mensaje tienda-mensaje--error" role="alert">
+            {error}
+          </div>
+        )}
 
-      {cargando ? (
-        <div className="text-center py-5">
-          <Spinner animation="border" />
-          <p className="mt-3">Cargando productos...</p>
-        </div>
-      ) : productosOrdenados.length === 0 ? (
-        <div className="text-center py-5">
-          <h4>
-            {busquedaAplicada
-              ? `No encontramos productos para "${busquedaAplicada}"`
-              : 'No hay productos disponibles.'}
-          </h4>
+        {mensaje && (
+          <div className="tienda-mensaje tienda-mensaje--exito" role="status">
+            {mensaje}
+          </div>
+        )}
 
-          <Button
-            variant="outline-primary"
-            onClick={() => {
-              setBusqueda('');
-              setCategoria('');
-              setOrden('');
-            }}
-          >
-            Ver todos
-          </Button>
-        </div>
-      ) : (
-        <Row>
-          {productosOrdenados.map((producto) => (
-            <Col key={producto._id} xs={12} sm={6} md={4} lg={3} className="mb-4">
-              <Card className="h-100 shadow-sm">
-                <Link to={`/tienda/${producto._id}`}>
-                  <Card.Img
-                    variant="top"
+        {!cargando && productosOrdenados.length > 0 && (
+          <div className="tienda-resultados">
+            <h2>Productos</h2>
+            <span>
+              {productosOrdenados.length}{' '}
+              {productosOrdenados.length === 1 ? 'producto' : 'productos'}
+            </span>
+          </div>
+        )}
+
+        {cargando ? (
+          <div className="tienda-estado" role="status">
+            <span className="tienda-cargando" aria-hidden="true" />
+            <p>Cargando productos...</p>
+          </div>
+        ) : productosOrdenados.length === 0 ? (
+          <div className="tienda-vacio">
+            <span className="tienda-vacio__icono" aria-hidden="true">
+              ⚽
+            </span>
+            <h2>
+              {busquedaAplicada
+                ? `No encontramos productos para “${busquedaAplicada}”`
+                : 'No hay productos disponibles'}
+            </h2>
+            <p>Probá con otra búsqueda o cambiá los filtros.</p>
+            <button
+              className="tienda-boton tienda-boton--verde"
+              type="button"
+              onClick={limpiarFiltros}
+            >
+              Limpiar filtros
+            </button>
+          </div>
+        ) : (
+          <div className="tienda-productos">
+            {productosOrdenados.map((producto) => (
+              <article className="producto-card" key={producto._id}>
+                <Link
+                  className="producto-card__imagen"
+                  to={`/tienda/${producto._id}`}
+                  aria-label={`Ver ${producto.nombre}`}
+                >
+                  <img
                     src={producto.imagen || '/placeholder.png'}
                     alt={producto.nombre}
-                    style={{ height: '210px', objectFit: 'contain', padding: '12px' }}
+                    loading="lazy"
                   />
+                  <span className="producto-card__categoria">
+                    {producto.categoria}
+                  </span>
                 </Link>
 
-                <Card.Body className="d-flex flex-column">
-                  <Card.Title>{producto.nombre}</Card.Title>
+                <div className="producto-card__contenido">
+                  <h3>{producto.nombre}</h3>
 
-                  <Card.Text className="text-muted">
-                    {producto.categoria}
-                  </Card.Text>
+                  <div className="producto-card__stock">
+                    <span
+                      className={
+                        producto.stock > 0
+                          ? 'producto-stock producto-stock--disponible'
+                          : 'producto-stock producto-stock--agotado'
+                      }
+                    >
+                      {producto.stock > 0 ? 'En stock' : 'Sin stock'}
+                    </span>
+                    {producto.stock > 0 && (
+                      <span className="producto-card__unidades">
+                        {producto.stock} disponibles
+                      </span>
+                    )}
+                  </div>
 
-                  <h5>{formatearPrecio(producto.precio)}</h5>
+                  <p className="producto-card__precio">
+                    {formatearPrecio(producto.precio)}
+                  </p>
 
-                  {producto.stock <= 0 && (
-                    <Alert variant="danger" className="py-1 text-center">
-                      Sin stock
-                    </Alert>
-                  )}
+                  <div className="producto-card__acciones">
+                    <Link
+                      className="tienda-boton tienda-boton--borde"
+                      to={`/tienda/${producto._id}`}
+                    >
+                      Ver producto
+                    </Link>
 
-                  <Button
-                    as={Link}
-                    to={`/tienda/${producto._id}`}
-                    variant="outline-primary"
-                    className="mb-2"
-                  >
-                    Ver producto
-                  </Button>
-
-                  <Button
-                    variant="primary"
-                    className="mt-auto"
-                    disabled={producto.stock <= 0 || agregando === producto._id}
-                    onClick={() => agregarAlCarrito(producto)}
-                  >
-                    {agregando === producto._id
-                      ? 'Agregando...'
-                      : producto.stock <= 0
-                        ? 'Sin stock'
-                        : 'Agregar al carrito'}
-                  </Button>
-                </Card.Body>
-              </Card>
-            </Col>
-          ))}
-        </Row>
-      )}
-    </section>
+                    <button
+                      className="tienda-boton tienda-boton--verde"
+                      type="button"
+                      disabled={
+                        producto.stock <= 0 || agregando === producto._id
+                      }
+                      onClick={() => agregarAlCarrito(producto)}
+                    >
+                      {agregando === producto._id
+                        ? 'Agregando...'
+                        : producto.stock <= 0
+                          ? 'Sin stock'
+                          : 'Agregar al carrito'}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </main>
   );
 };
 
