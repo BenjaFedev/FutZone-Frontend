@@ -1,14 +1,11 @@
 .admin {
   display: grid;
-  grid-template-columns: 230px 1fr;
-  align-items: start;
+  grid-template-columns: 240px minmax(0, 1fr);
   min-height: calc(100vh - 72px);
 }
 
 .admin__lateral {
-  position: sticky;
-  top: 72px;
-  min-height: calc(100vh - 72px);
+  min-width: 0;
   padding: 1.5rem 1rem;
   border-right: 1px solid var(--borde);
   background-color: var(--tarjeta);
@@ -24,6 +21,8 @@
 }
 
 .admin__nav {
+  position: sticky;
+  top: calc(72px + 1.5rem);
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
@@ -38,8 +37,12 @@
   color: var(--texto-suave);
   font-weight: 600;
   text-decoration: none;
-  white-space: nowrap;
   transition: background-color 0.2s, color 0.2s;
+}
+
+.admin__enlace svg {
+  flex-shrink: 0;
+  font-size: 1.05rem;
 }
 
 .admin__enlace:hover {
@@ -61,14 +64,14 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
   gap: 1rem;
   margin-bottom: 1.5rem;
 }
 
 .admin-titulo {
   margin: 0;
-  font-size: clamp(1.3rem, 4vw, 1.6rem);
+  font-size: clamp(1.35rem, 4vw, 1.7rem);
   font-weight: 800;
 }
 
@@ -79,6 +82,7 @@
 }
 
 .admin-panel {
+  min-width: 0;
   padding: 1.25rem;
   border: 1px solid var(--borde);
   border-radius: var(--radio);
@@ -99,7 +103,7 @@
   padding: 0.75rem;
   border-bottom: 1px solid var(--borde);
   color: var(--texto-suave);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-align: left;
@@ -111,6 +115,13 @@
   padding: 0.75rem;
   border-bottom: 1px solid var(--borde);
   vertical-align: middle;
+  white-space: nowrap;
+}
+
+.admin-tabla td.admin-tabla__flexible {
+  min-width: 180px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .admin-tabla tbody tr:last-child td {
@@ -119,6 +130,12 @@
 
 .admin-tabla tbody tr:hover {
   background-color: rgba(255, 255, 255, 0.02);
+}
+
+.admin-tabla__secundario {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
 }
 
 .pastilla {
@@ -147,15 +164,12 @@
 
 @media (max-width: 900px) {
   .admin {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     min-height: auto;
   }
 
   .admin__lateral {
-    top: 72px;
-    z-index: 50;
-    min-height: auto;
-    padding: 0.6rem 1rem;
+    padding: 0.75rem 1rem;
     border-right: none;
     border-bottom: 1px solid var(--borde);
   }
@@ -165,21 +179,19 @@
   }
 
   .admin__nav {
-    flex-direction: row;
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.4rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .admin__nav::-webkit-scrollbar {
-    display: none;
   }
 
   .admin__enlace {
-    flex-shrink: 0;
-    gap: 0.5rem;
-    padding: 0.5rem 0.8rem;
-    font-size: 0.85rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.55rem 0.25rem;
+    font-size: 0.75rem;
+    text-align: center;
   }
 
   .admin__contenido {
@@ -188,6 +200,12 @@
 
   .admin-panel {
     padding: 1rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .admin__nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -206,10 +224,14 @@
 
   .admin-tabla tr {
     margin-bottom: 0.75rem;
-    padding: 0.25rem 0.9rem;
+    padding: 0.35rem 0.9rem;
     border: 1px solid var(--borde);
     border-radius: 10px;
     background-color: var(--fondo);
+  }
+
+  .admin-tabla tbody tr:last-child {
+    margin-bottom: 0;
   }
 
   .admin-tabla tbody tr:hover {
@@ -221,8 +243,15 @@
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    padding: 0.6rem 0;
+    min-width: 0;
+    padding: 0.55rem 0;
     text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-tabla td.admin-tabla__flexible {
+    min-width: 0;
   }
 
   .admin-tabla tbody tr td:not(:last-child) {
@@ -231,10 +260,82 @@
 
   .admin-tabla td::before {
     content: attr(data-label);
+    flex-shrink: 0;
     color: var(--texto-suave);
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 600;
     text-align: left;
     text-transform: uppercase;
   }
+
+  .admin-tabla td.admin-tabla__principal {
+    display: block;
+    padding: 0.7rem 0;
+    font-size: 1rem;
+    text-align: left;
+  }
+
+  .admin-tabla td.admin-tabla__principal::before {
+    content: none;
+  }
+
+  .admin-tabla td.admin-tabla__acciones {
+    justify-content: flex-end;
+  }
+
+  .admin-tabla td.admin-tabla__acciones::before {
+    content: none;
+  }
+}
+
+.admin-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.admin-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.admin-campo label {
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.admin-campo input,
+.admin-campo select {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background-color: var(--fondo);
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 0.9rem;
+  color-scheme: dark;
+}
+
+.admin-campo input:focus,
+.admin-campo select:focus {
+  outline: none;
+  border-color: var(--verde);
+}
+
+.admin-contador {
+  margin: 0 0 1rem;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.admin-contador b {
+  color: var(--texto);
 }
