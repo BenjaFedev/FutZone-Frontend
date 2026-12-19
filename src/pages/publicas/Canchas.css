@@ -2,8 +2,13 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.canchas__encabezado .titulo-seccion {
+  margin-bottom: 0;
 }
 
 .canchas__filtros {
