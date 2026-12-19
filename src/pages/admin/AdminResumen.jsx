@@ -92,8 +92,7 @@ const AdminResumen = () => {
                   <tbody>
                     {reservasHoy.map((reserva) => (
                       <tr key={reserva._id}>
-                        <td data-label="Hora"><b>{reserva.hora} hs</b></td>
-                        <td data-label="Cancha">{reserva.cancha?.nombre || 'Cancha eliminada'}</td>
+                        <td data-label="Hora" className="admin-tabla__principal"><b>{reserva.hora} hs</b></td>                        <td data-label="Cancha">{reserva.cancha?.nombre || 'Cancha eliminada'}</td>
                         <td data-label="Cliente">
                           {reserva.usuario
                             ? `${reserva.usuario.nombre} ${reserva.usuario.apellido}`
