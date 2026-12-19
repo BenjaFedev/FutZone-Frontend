@@ -1,0 +1,33 @@
+.canchas-admin__filtros {
+  grid-template-columns: repeat(2, minmax(0, 220px));
+}
+
+.canchas-admin__cancha {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.canchas-admin__foto {
+  flex-shrink: 0;
+  width: 64px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 6px;
+  background-color: var(--fondo);
+}
+
+@media (max-width: 640px) {
+  .canchas-admin__nueva {
+    width: 100%;
+  }
+
+  .canchas-admin__filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .canchas-admin__foto {
+    width: 72px;
+    height: 52px;
+  }
+}

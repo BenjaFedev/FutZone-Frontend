@@ -1,7 +1,7 @@
-
 import { Route, Routes } from 'react-router';
 import Layout from './components/layout/Layout';
 import ProtectedRoute from './components/auth/ProtectedRoute';
+import AdminLayout from './components/admin/AdminLayout';
 
 import Inicio from './pages/publicas/Inicio';
 import Canchas from './pages/publicas/Canchas';
@@ -78,55 +78,17 @@ const App = () => {
           path="/admin"
           element={
             <ProtectedRoute admin>
-              <AdminResumen />
+              <AdminLayout />
             </ProtectedRoute>
           }
-        />
-
-        <Route
-          path="/admin/canchas"
-          element={
-            <ProtectedRoute admin>
-              <AdminCanchas />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/admin/reservas"
-          element={
-            <ProtectedRoute admin>
-              <AdminReservas />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/admin/usuarios"
-          element={
-            <ProtectedRoute admin>
-              <AdminUsuarios />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/admin/productos"
-          element={
-            <ProtectedRoute admin>
-              <AdminProductos />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/admin/ventas"
-          element={
-            <ProtectedRoute admin>
-              <AdminVentas />
-            </ProtectedRoute>
-          }
-        />
+        >
+          <Route index element={<AdminResumen />} />
+          <Route path="usuarios" element={<AdminUsuarios />} />
+          <Route path="canchas" element={<AdminCanchas />} />
+          <Route path="reservas" element={<AdminReservas />} />
+          <Route path="productos" element={<AdminProductos />} />
+          <Route path="ventas" element={<AdminVentas />} />
+        </Route>
 
         <Route path="*" element={<NotFound />} />
       </Route>
