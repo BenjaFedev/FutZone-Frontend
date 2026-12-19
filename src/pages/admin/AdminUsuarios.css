@@ -1,0 +1,39 @@
+.usuarios-admin__filtros {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.usuarios-admin__buscador {
+  position: relative;
+}
+
+.usuarios-admin__buscador svg {
+  position: absolute;
+  top: 50%;
+  left: 0.8rem;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.admin-campo .usuarios-admin__buscador input {
+  padding-left: 2.2rem;
+}
+
+.usuarios-admin__vos {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--verde);
+  border-radius: 999px;
+  color: var(--verde);
+  font-size: 0.65rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+@media (max-width: 640px) {
+  .usuarios-admin__filtros {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
