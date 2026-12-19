@@ -1,15 +1,7 @@
 
 import { useEffect, useState } from 'react';
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  Col,
-  Row,
-  Spinner
-} from 'react-bootstrap';
 import api from '../../helpers/api';
+import './MisCompras.css';
 
 const MisCompras = () => {
   const [ordenes, setOrdenes] = useState([]);
@@ -24,9 +16,24 @@ const MisCompras = () => {
         setError('');
 
         const respuesta = await api.get('/ordenes/mias');
-        setOrdenes(respuesta.data.ordenes || []);
-      } catch (error) {
-        setError(error.mensaje || 'No se pudieron cargar tus compras.');
+
+        const datos = respuesta.data;
+        const lista = Array.isArray(datos)
+          ? datos
+          : Array.isArray(datos.ordenes)
+            ? datos.ordenes
+            : Array.isArray(datos.compras)
+              ? datos.compras
+              : [];
+
+        setOrdenes(lista);
+      } catch (err) {
+        console.error('Error al cargar Mis Compras:', err);
+        setError(
+          err.response?.data?.mensaje ||
+          err.response?.data?.message ||
+          'No se pudieron cargar tus compras.'
+        );
       } finally {
         setCargando(false);
       }
@@ -42,150 +49,432 @@ const MisCompras = () => {
       maximumFractionDigits: 2
     });
 
-  const formatearFecha = (fecha) =>
-    new Date(fecha).toLocaleString('es-AR', {
+  const formatearFecha = (fecha) => {
+    if (!fecha) return 'Fecha no disponible';
+
+    const fechaValida = new Date(fecha);
+
+    if (Number.isNaN(fechaValida.getTime())) {
+      return 'Fecha no disponible';
+    }
+
+    return fechaValida.toLocaleString('es-AR', {
       day: '2-digit',
-      month: '2-digit',
+      month: 'long',
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
     });
+  };
 
-  const colorEstado = (estado) => {
-    switch (estado) {
+  const configuracionEstado = (estado) => {
+    switch (String(estado || '').toLowerCase()) {
       case 'aprobado':
-        return 'success';
+      case 'approved':
+        return {
+          clase: 'compra-estado--aprobado',
+          icono: '✓',
+          texto: 'Pago aprobado'
+        };
+
       case 'pendiente':
-        return 'warning';
+      case 'pending':
+        return {
+          clase: 'compra-estado--pendiente',
+          icono: '◷',
+          texto: 'Pago pendiente'
+        };
+
       case 'rechazado':
+      case 'rejected':
+        return {
+          clase: 'compra-estado--rechazado',
+          icono: '!',
+          texto: 'Pago rechazado'
+        };
+
       case 'cancelado':
-        return 'danger';
+      case 'cancelled':
+      case 'canceled':
+        return {
+          clase: 'compra-estado--cancelado',
+          icono: '×',
+          texto: 'Compra cancelada'
+        };
+
       default:
-        return 'secondary';
+        return {
+          clase: 'compra-estado--desconocido',
+          icono: '•',
+          texto: estado || 'Sin estado'
+        };
     }
   };
 
+  const totalUnidades = ordenes.reduce(
+    (total, orden) =>
+      total +
+      (Array.isArray(orden.items)
+        ? orden.items.reduce(
+            (subtotal, item) =>
+              subtotal + Number(item.cantidad || 0),
+            0
+          )
+        : 0),
+    0
+  );
+
+  const comprasAprobadas = ordenes.filter(
+    (orden) =>
+      ['aprobado', 'approved'].includes(
+        String(orden.estado || '').toLowerCase()
+      )
+  ).length;
+
+  const totalGastado = ordenes
+    .filter((orden) =>
+      ['aprobado', 'approved'].includes(
+        String(orden.estado || '').toLowerCase()
+      )
+    )
+    .reduce(
+      (total, orden) => total + Number(orden.montoTotal || 0),
+      0
+    );
+
   if (cargando) {
     return (
-      <section className="container py-5 text-center">
-        <Spinner animation="border" />
-        <p className="mt-3">Cargando tus compras...</p>
+      <section className="mis-compras-page">
+        <div className="mis-compras-contenedor">
+          <div className="compras-cargando">
+            <div className="compras-cargando__pelota">⚽</div>
+            <div className="compras-cargando__spinner" />
+            <h2>Preparando tu historial</h2>
+            <p>Estamos buscando tus compras...</p>
+          </div>
+        </div>
       </section>
     );
   }
 
   return (
-    <section className="container py-5">
-      <h1 className="mb-4">Mis compras</h1>
+    <section className="mis-compras-page">
+      <div className="mis-compras-contenedor">
+        <header className="compras-hero">
+          <div className="compras-hero__contenido">
+            <span className="compras-etiqueta">
+              <span className="compras-etiqueta__punto" />
+              TU HISTORIAL DEPORTIVO
+            </span>
 
-      {error && <Alert variant="danger">{error}</Alert>}
+            <h1>
+              Mis <span>compras</span>
+            </h1>
 
-      {ordenes.length === 0 ? (
-        <div className="text-center py-5">
-          <h4>Todavía no tenés compras</h4>
-          <p className="text-muted">
-            Cuando realices una compra, aparecerá acá.
-          </p>
-          <Button href="/tienda" variant="primary">
-            Ir a la tienda
-          </Button>
+            <p>
+              Todo lo que necesitás para tu próximo partido,
+              reunido en un solo lugar.
+            </p>
+
+            <div className="compras-hero__acciones">
+              <a
+                href="/tienda"
+                className="compras-boton compras-boton--verde"
+              >
+                + Seguir comprando
+              </a>
+
+              <span className="compras-hero__nota">
+                <span>⚽</span> Equipate. Jugá. Ganá.
+              </span>
+            </div>
+          </div>
+
+          <div className="compras-hero__grafico" aria-hidden="true">
+            <div className="compras-hero__circulo compras-hero__circulo--uno" />
+            <div className="compras-hero__circulo compras-hero__circulo--dos" />
+            <div className="compras-hero__pelota">⚽</div>
+            <span className="compras-hero__grafico-texto">FUTZONE</span>
+          </div>
+        </header>
+
+        {error && (
+          <div className="compras-mensaje compras-mensaje--error">
+            <span className="compras-mensaje__icono">!</span>
+            <div>
+              <strong>No pudimos cargar tus compras</strong>
+              <p>{error}</p>
+            </div>
+          </div>
+        )}
+
+        <div className="compras-estadisticas">
+          <article className="compras-stat">
+            <div className="compras-stat__icono">▤</div>
+            <div>
+              <span>Órdenes realizadas</span>
+              <strong>{ordenes.length}</strong>
+              <small>Tu historial en FutZone</small>
+            </div>
+          </article>
+
+          <article className="compras-stat">
+            <div className="compras-stat__icono">⚽</div>
+            <div>
+              <span>Productos comprados</span>
+              <strong>{totalUnidades}</strong>
+              <small>Unidades en tus órdenes</small>
+            </div>
+          </article>
+
+          <article className="compras-stat compras-stat--destacado">
+            <div className="compras-stat__icono">✓</div>
+            <div>
+              <span>Compras aprobadas</span>
+              <strong>{comprasAprobadas}</strong>
+              <small>Pagos confirmados</small>
+            </div>
+          </article>
+
+          <article className="compras-stat compras-stat--total">
+            <div className="compras-stat__icono">$</div>
+            <div>
+              <span>Total confirmado</span>
+              <strong>{formatearPrecio(totalGastado)}</strong>
+              <small>Solo compras aprobadas</small>
+            </div>
+          </article>
         </div>
-      ) : (
-        <div className="d-flex flex-column gap-3">
-          {ordenes.map((orden) => {
-            const id = orden._id;
-            const items = orden.items || [];
-            const unidades = items.reduce(
-              (total, item) => total + item.cantidad,
-              0
-            );
 
-            return (
-              <Card key={id} className="shadow-sm">
-                <Card.Body>
-                  <Row className="align-items-center">
-                    <Col md={8}>
-                      <h5>Compra #{String(id).slice(-8)}</h5>
+        <div className="compras-seccion-encabezado">
+          <div>
+            <span className="compras-seccion-encabezado__eyebrow">
+              ACTIVIDAD DE TU CUENTA
+            </span>
+            <h2>Tu historial de compras</h2>
+            <p>Consultá tus pedidos, pagos y productos.</p>
+          </div>
 
-                      <p className="text-muted mb-2">
-                        {formatearFecha(orden.createdAt)}
-                      </p>
+          <span className="compras-contador">
+            {ordenes.length} {ordenes.length === 1 ? 'orden' : 'órdenes'}
+          </span>
+        </div>
 
-                      <Badge bg={colorEstado(orden.estado)}>
-                        Estado: {orden.estado}
-                      </Badge>
+        {ordenes.length === 0 ? (
+          <div className="compras-vacio">
+            <div className="compras-vacio__ilustracion">
+              <div className="compras-vacio__circulo">
+                <span>🛒</span>
+              </div>
+              <span className="compras-vacio__destello compras-vacio__destello--uno" />
+              <span className="compras-vacio__destello compras-vacio__destello--dos" />
+            </div>
 
-                      <p className="mt-3 mb-1">
-                        Productos: {unidades}
-                      </p>
+            <span className="compras-etiqueta">
+              TODAVÍA NO HAY MOVIMIENTO
+            </span>
 
-                      <h5>{formatearPrecio(orden.montoTotal)}</h5>
-                    </Col>
+            <h2>Tu próximo fichaje empieza acá</h2>
 
-                    <Col md={4} className="text-md-end mt-3 mt-md-0">
-                      <Button
-                        variant="outline-primary"
-                        onClick={() =>
-                          setOrdenExpandida(
-                            ordenExpandida === id ? null : id
-                          )
-                        }
-                      >
-                        {ordenExpandida === id
-                          ? 'Ocultar detalle'
-                          : 'Ver detalle'}
-                      </Button>
-                    </Col>
-                  </Row>
+            <p>
+              Todavía no tenés compras registradas.
+              Explorá nuestra tienda y encontrá todo para tu próximo partido.
+            </p>
 
-                  {ordenExpandida === id && (
-                    <div className="mt-4 border-top pt-3">
-                      <h6>Detalle de la compra</h6>
+            <a
+              href="/tienda"
+              className="compras-boton compras-boton--verde"
+            >
+              Explorar tienda <span>→</span>
+            </a>
+          </div>
+        ) : (
+          <div className="compras-lista">
+            {ordenes.map((orden, index) => {
+              const id = orden._id || orden.id || index;
+              const items = Array.isArray(orden.items) ? orden.items : [];
+              const unidades = items.reduce(
+                (total, item) =>
+                  total + Number(item.cantidad || 0),
+                0
+              );
 
-                      {items.map((item, index) => (
-                        <div
-                          key={item.producto || index}
-                          className="d-flex justify-content-between align-items-center border-bottom py-3 gap-3"
-                        >
-                          <div className="d-flex align-items-center gap-3">
-                            {item.imagen && (
-                              <img
-                                src={item.imagen}
-                                alt={item.nombre}
-                                style={{
-                                  width: '60px',
-                                  height: '60px',
-                                  objectFit: 'contain'
-                                }}
-                              />
-                            )}
+              const expandida = ordenExpandida === id;
+              const estado = configuracionEstado(orden.estado);
 
-                            <div>
-                              <strong>{item.nombre}</strong>
-                              <p className="mb-0 text-muted">
-                                Cantidad: {item.cantidad}
-                              </p>
-                              <small>
-                                Unitario: {formatearPrecio(item.precioUnitario)}
-                              </small>
-                            </div>
-                          </div>
+              return (
+                <article
+                  key={id}
+                  className={`compra-card ${
+                    expandida ? 'compra-card--expandida' : ''
+                  }`}
+                  style={{ '--compra-index': index }}
+                >
+                  <div className="compra-card__acento" />
 
-                          <strong>
-                            {formatearPrecio(
-                              item.precioUnitario * item.cantidad
-                            )}
-                          </strong>
+                  <div className="compra-card__encabezado">
+                    <div className="compra-card__identidad">
+                      <div className="compra-card__icono">▤</div>
+
+                      <div>
+                        <span className="compra-card__referencia">
+                          ORDEN DE COMPRA
+                        </span>
+
+                        <h3>Compra #{String(id).slice(-8)}</h3>
+
+                        <span className="compra-card__fecha">
+                          ◷ {formatearFecha(orden.createdAt)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <span className={`compra-estado ${estado.clase}`}>
+                      <span className="compra-estado__icono">
+                        {estado.icono}
+                      </span>
+                      {estado.texto}
+                    </span>
+                  </div>
+
+                  <div className="compra-card__resumen">
+                    <div className="compra-card__dato">
+                      <span>Productos</span>
+                      <strong>{unidades} unidades</strong>
+                    </div>
+
+                    <div className="compra-card__dato">
+                      <span>Estado del pedido</span>
+                      <strong>{orden.estado || 'Sin estado'}</strong>
+                    </div>
+
+                    <div className="compra-card__total">
+                      <span>Total de la compra</span>
+                      <strong>{formatearPrecio(orden.montoTotal)}</strong>
+                    </div>
+                  </div>
+
+                  <div className="compra-card__pie">
+                    <span className="compra-card__pie-nota">
+                      {expandida
+                        ? 'Estás viendo los productos de esta orden'
+                        : 'Consultá los productos incluidos en tu pedido'}
+                    </span>
+
+                    <button
+                      type="button"
+                      className={`compras-boton compras-boton--detalle ${
+                        expandida ? 'compras-boton--cerrar' : ''
+                      }`}
+                      onClick={() =>
+                        setOrdenExpandida(expandida ? null : id)
+                      }
+                      aria-expanded={expandida}
+                    >
+                      {expandida ? 'Ocultar detalle' : 'Ver detalle'}
+
+                      <span className="compras-boton__flecha">
+                        {expandida ? '↑' : '↓'}
+                      </span>
+                    </button>
+                  </div>
+
+                  {expandida && (
+                    <div className="compra-detalle">
+                      <div className="compra-detalle__encabezado">
+                        <div>
+                          <span className="compras-etiqueta">
+                            RESUMEN DEL PEDIDO
+                          </span>
+                          <h4>Productos de tu compra</h4>
                         </div>
-                      ))}
+
+                        <span className="compra-detalle__cantidad">
+                          {items.length}{' '}
+                          {items.length === 1 ? 'producto' : 'productos'}
+                        </span>
+                      </div>
+
+                      {items.length === 0 ? (
+                        <p>No hay productos detallados en esta orden.</p>
+                      ) : (
+                        items.map((item, itemIndex) => {
+                          const producto = item.producto;
+                          const nombre =
+                            item.nombre ||
+                            producto?.nombre ||
+                            producto?.name ||
+                            'Producto';
+
+                          const imagen =
+                            item.imagen ||
+                            producto?.imagen ||
+                            producto?.image ||
+                            '';
+
+                          const precio = Number(
+                            item.precioUnitario || item.precio || 0
+                          );
+
+                          const cantidad = Number(item.cantidad || 0);
+
+                          return (
+                            <div
+                              key={item._id || item.producto?._id || itemIndex}
+                              className="compra-producto"
+                            >
+                              <div className="compra-producto__imagen">
+                                {imagen ? (
+                                  <img src={imagen} alt={nombre} />
+                                ) : (
+                                  <span>⚽</span>
+                                )}
+                              </div>
+
+                              <div className="compra-producto__info">
+                                <strong>{nombre}</strong>
+                                <span>{cantidad} unidades</span>
+                                <small>
+                                  Unitario: {formatearPrecio(precio)}
+                                </small>
+                              </div>
+
+                              <div className="compra-producto__subtotal">
+                                <span>Subtotal</span>
+                                <strong>
+                                  {formatearPrecio(precio * cantidad)}
+                                </strong>
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+
+                      <div className="compra-detalle__total">
+                        <span>Total de la orden</span>
+                        <strong>{formatearPrecio(orden.montoTotal)}</strong>
+                      </div>
                     </div>
                   )}
-                </Card.Body>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+
+        <footer className="compras-footer">
+          <div className="compras-footer__icono">⚽</div>
+
+          <div>
+            <strong>FutZone — Viví el fútbol</strong>
+            <p>Tu pasión, tu equipo, tu próximo partido.</p>
+          </div>
+
+          <a href="/tienda" className="compras-footer__link">
+            Volver a la tienda →
+          </a>
+        </footer>
+      </div>
     </section>
   );
 };
