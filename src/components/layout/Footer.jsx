@@ -11,7 +11,7 @@ const Footer = () => {
         <div>
           <Link to="/" className="footer__logo">
             <FaFutbol />
-            Fut<span>Zone</span>
+            <span>Fut<span className="footer__logo-verde">Zone</span></span>
           </Link>
           <p className="footer__texto">
             Canchas de calidad, reservas online y todo el equipamiento que necesitás en un solo lugar.
