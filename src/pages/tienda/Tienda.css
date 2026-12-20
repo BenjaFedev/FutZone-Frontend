@@ -1,3 +1,4 @@
+
 .tienda-page {
   min-height: 60vh;
   padding: 3rem 0 4rem;
@@ -463,4 +464,26 @@
   .producto-card__imagen {
     height: 230px;
   }
+}
+
+.tienda-boton-showroom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.2rem;
+  border: 1px solid var(--verde, #3ddc4a);
+  border-radius: 8px;
+  background: rgb(61 220 74 / 10%);
+  color: var(--verde, #3ddc4a);
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.tienda-boton-showroom:hover {
+  background: var(--verde, #3ddc4a);
+  color: #071009;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgb(61 220 74 / 20%);
 }

@@ -1,3 +1,4 @@
+
 import { Route, Routes } from 'react-router';
 import Layout from './components/layout/Layout';
 import ProtectedRoute from './components/auth/ProtectedRoute';
@@ -21,6 +22,7 @@ import MisCompras from './pages/cliente/MisCompras';
 import MiCuenta from './pages/cliente/MiCuenta';
 
 import Tienda from './pages/tienda/Tienda';
+import Tienda3D from './pages/tienda/Tienda3D';
 import DetalleProducto from './pages/tienda/DetalleProducto';
 import Carrito from './pages/tienda/Carrito';
 
@@ -79,6 +81,7 @@ const App = () => {
         />
 
         <Route path="/tienda" element={<Tienda />} />
+        <Route path="/showroom" element={<Tienda3D />} />
         <Route path="/tienda/:id" element={<DetalleProducto />} />
         <Route path="/carrito" element={<Carrito />} />
 
