@@ -1,0 +1,228 @@
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.inicio-seccion + .inicio-seccion {
+  padding-top: 0;
+}
+
+.inicio-seccion__encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.inicio-ver-todo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  margin-top: 0.6rem;
+  color: var(--verde);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.inicio-ver-todo:hover {
+  text-decoration: underline;
+}
+
+.inicio-beneficios {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.inicio-beneficio {
+  padding: 1.5rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background-color: var(--tarjeta);
+  transition: border-color 0.2s;
+}
+
+.inicio-beneficio:hover {
+  border-color: var(--verde);
+}
+
+.inicio-beneficio__icono {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 1rem;
+  border-radius: 10px;
+  background-color: rgba(61, 220, 74, 0.12);
+  color: var(--verde);
+  font-size: 1.3rem;
+}
+
+.inicio-beneficio h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.inicio-beneficio p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.inicio-canchas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.inicio-productos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.inicio-producto {
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background-color: var(--tarjeta);
+  color: var(--texto);
+  text-decoration: none;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.inicio-producto:hover {
+  border-color: var(--verde);
+  transform: translateY(-3px);
+}
+
+.inicio-producto__imagen {
+  aspect-ratio: 1;
+  background-color: #fff;
+}
+
+.inicio-producto__imagen img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.inicio-producto__cuerpo {
+  padding: 1rem;
+}
+
+.inicio-producto__categoria {
+  color: var(--verde);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.inicio-producto__nombre {
+  margin: 0.3rem 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.inicio-producto__precio {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.inicio-llamado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  border: 1px solid var(--verde);
+  border-radius: var(--radio);
+  background: linear-gradient(120deg, rgba(61, 220, 74, 0.16), var(--tarjeta) 60%);
+}
+
+.inicio-llamado h2 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  font-weight: 800;
+}
+
+.inicio-llamado p {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.inicio-llamado .boton {
+  flex-shrink: 0;
+}
+
+@media (max-width: 1024px) {
+  .inicio-beneficios,
+  .inicio-productos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inicio-canchas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .inicio-beneficios {
+    gap: 0.75rem;
+  }
+
+  .inicio-beneficio {
+    padding: 1rem;
+  }
+
+  .inicio-beneficio__icono {
+    width: 40px;
+    height: 40px;
+    font-size: 1.1rem;
+  }
+
+  .inicio-beneficio h3 {
+    font-size: 0.95rem;
+  }
+
+  .inicio-beneficio p {
+    font-size: 0.82rem;
+  }
+
+  .inicio-canchas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inicio-productos {
+    gap: 0.75rem;
+  }
+
+  .inicio-producto__cuerpo {
+    padding: 0.75rem;
+  }
+
+  .inicio-producto__nombre {
+    font-size: 0.85rem;
+  }
+
+  .inicio-producto__precio {
+    font-size: 1rem;
+  }
+
+  .inicio-llamado {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1.5rem;
+  }
+}

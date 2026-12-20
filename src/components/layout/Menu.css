@@ -206,4 +206,16 @@
   .menu__ingresar span {
     display: none;
   }
+
+  .menu__logo-imagen {
+    width: 140px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  .menu__logo-imagen {
+    width: 115px;
+    height: 36px;
+  }
 }
