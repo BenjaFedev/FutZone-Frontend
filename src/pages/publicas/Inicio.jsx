@@ -5,12 +5,12 @@ import {
   FaLightbulb,
   FaShower,
   FaParking,
-  FaArrowRight,
-  FaShoppingBag
+  FaArrowRight
 } from 'react-icons/fa';
 import api from '../../helpers/api';
 import { formatearPrecio } from '../../helpers/formatos';
 import CardCancha from '../../components/canchas/CardCancha';
+import CarruselBanners from '../../components/inicio/CarruselBanners';
 import './Inicio.css';
 
 const beneficios = [
@@ -79,29 +79,9 @@ const Inicio = () => {
 
   return (
     <>
-      <section className="inicio-hero">
-        <div className="contenedor inicio-hero__contenido">
-          <span className="inicio-hero__etiqueta">Complejo deportivo en Tucumán</span>
-          <h1 className="inicio-hero__titulo">
-            Viví el fútbol.
-            <br />
-            <span>Jugá en FutZone.</span>
-          </h1>
-          <p className="inicio-hero__texto">
-            Reservá tu cancha de fútbol 5, 7 u 11 en segundos y encontrá todo el equipamiento que necesitás en nuestra tienda.
-          </p>
-          <div className="inicio-hero__botones">
-            <Link to="/canchas" className="boton boton-verde">
-              Reservar cancha
-              <FaArrowRight />
-            </Link>
-            <Link to="/tienda" className="boton boton-borde">
-              <FaShoppingBag />
-              Ir a la tienda
-            </Link>
-          </div>
-        </div>
-      </section>
+      <h1 className="solo-lectores">FutZone: reservá tu cancha y equipate en nuestra tienda</h1>
+
+      <CarruselBanners />
 
       <section className="contenedor inicio-seccion">
         <h2 className="titulo-seccion">¿Por qué FutZone?</h2>
