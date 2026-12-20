@@ -1,7 +1,7 @@
 export const datosContacto = {
-  whatsapp: '5493810000000',
-  telefono: '381 000-0000',
-  email: 'contacto@futzone.com',
+  whatsapp: '5493816755692',
+  telefono: '381 675-5692',
+  email: 'lazarteivan18@gmail.com',
   direccion: 'San Miguel de Tucumán, Tucumán',
   horario: 'Todos los días de 9 a 23 hs'
 };
