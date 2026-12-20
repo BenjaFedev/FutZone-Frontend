@@ -1,0 +1,134 @@
+.contacto__intro {
+  max-width: 620px;
+  margin: -1rem 0 2rem;
+  color: var(--texto-suave);
+  line-height: 1.6;
+}
+
+.contacto {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.contacto__canales {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.contacto__canal {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background-color: var(--tarjeta);
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.contacto__canal--enlace {
+  transition: border-color 0.2s;
+}
+
+.contacto__canal--enlace:hover {
+  border-color: var(--verde);
+}
+
+.contacto__icono {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background-color: rgba(61, 220, 74, 0.12);
+  color: var(--verde);
+  font-size: 1.2rem;
+}
+
+.contacto__canal b {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.contacto__dato {
+  color: var(--texto-suave);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.contacto__formulario {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background-color: var(--tarjeta);
+}
+
+.contacto__fila {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.contacto__formulario textarea {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background-color: var(--fondo);
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+}
+
+.contacto__formulario textarea:focus {
+  outline: none;
+  border-color: var(--verde);
+}
+
+.contacto__error {
+  color: var(--rojo);
+  font-size: 0.78rem;
+}
+
+.contacto__pie-campo {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.contacto__contador {
+  flex-shrink: 0;
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+}
+
+.contacto__enviar {
+  justify-self: end;
+}
+
+@media (max-width: 900px) {
+  .contacto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .contacto__fila {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contacto__formulario {
+    padding: 1.1rem;
+  }
+
+  .contacto__enviar {
+    justify-self: stretch;
+  }
+}
