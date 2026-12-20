@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import api from '../../helpers/api';
@@ -125,11 +126,13 @@ const Tienda = () => {
               Encontrá pelotas, indumentaria y accesorios para jugar.
             </p>
           </div>
+          <Link to="/showroom" className="tienda-boton-showroom">
+  Explorar tienda 3D
+</Link>
 
-          <Link className="tienda-boton tienda-boton--borde" to="/carrito">
-            <span aria-hidden="true">🛒</span>
-            Ver carrito
-          </Link>
+<Link className="tienda-boton tienda-boton--borde" to="/carrito">
+  Ver carrito
+</Link>
         </header>
 
         <section className="tienda-herramientas" aria-label="Buscar y filtrar productos">
