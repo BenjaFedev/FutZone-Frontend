@@ -25,7 +25,7 @@ const equipo = [
     nombre: 'Iván Lazarte',
     rol: 'Scrum Master y desarrollador',
     detalle: 'Reservas de canchas, panel de administración e interfaz del sitio.',
-    github: ''
+    github: 'https://github.com/ivanlazartee'
   },
   {
     nombre: 'Benjamin Federico Mendez',
