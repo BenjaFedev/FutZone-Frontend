@@ -490,3 +490,72 @@
   transform: translateY(-2px);
   box-shadow: 0 4px 14px rgb(61 220 74 / 20%);
 }
+
+@media (max-width: 560px) {
+  .tienda-productos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .producto-card {
+    border-radius: 12px;
+  }
+
+  .producto-card__imagen {
+    height: 130px;
+    margin: 0.5rem;
+    border-radius: 8px;
+  }
+
+  .producto-card__categoria {
+    top: 0.4rem;
+    left: 0.4rem;
+    padding: 0.2rem 0.45rem;
+    font-size: 0.6rem;
+  }
+
+  .producto-card__contenido {
+    min-height: 0;
+    padding: 0.15rem 0.6rem 0.7rem;
+  }
+
+  .producto-card__contenido h3 {
+    display: -webkit-box;
+    min-height: 2.4em;
+    margin-bottom: 0.45rem;
+    overflow: hidden;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .producto-card__stock {
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .producto-stock {
+    padding: 0.15rem 0.45rem;
+    font-size: 0.62rem;
+  }
+
+  .producto-card__unidades {
+    display: none;
+  }
+
+  .producto-card__precio {
+    margin: 0.5rem 0 0.6rem;
+    font-size: 1.05rem;
+  }
+
+  .producto-card__acciones {
+    gap: 0.4rem;
+  }
+
+  .producto-card__acciones .tienda-boton {
+    min-height: 36px;
+    padding: 0.45rem 0.4rem;
+    font-size: 0.75rem;
+  }
+}

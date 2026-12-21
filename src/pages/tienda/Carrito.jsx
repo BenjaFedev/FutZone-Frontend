@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import api from '../../helpers/api';
+import { stockDeTalle } from '../../helpers/talles';
 import './Carrito.css';
 
 const CHECKOUT_STORAGE_KEY = 'futzone_checkout_request';
@@ -26,10 +27,11 @@ const obtenerCheckoutRequestId = (items) => {
     items
       .map((item) => ({
         productoId: item.producto?._id,
+        talle: item.talle || null,
         cantidad: item.cantidad
       }))
       .sort((a, b) =>
-        String(a.productoId).localeCompare(String(b.productoId))
+        `${a.productoId}-${a.talle}`.localeCompare(`${b.productoId}-${b.talle}`)
       )
   );
 
@@ -104,14 +106,15 @@ const Carrito = () => {
     0
   );
 
-  const cambiarCantidad = async (productoId, cantidad) => {
+  const cambiarCantidad = async (productoId, talle, cantidad) => {
     try {
-      setActualizando(productoId);
+      setActualizando(`${productoId}-${talle}`);
       setError('');
       setMensaje('');
 
       const respuesta = await api.patch(`/carrito/items/${productoId}`, {
-        cantidad
+        cantidad,
+        ...(talle ? { talle } : {})
       });
 
       setCarrito(respuesta.data.carrito || respuesta.data);
@@ -123,13 +126,15 @@ const Carrito = () => {
     }
   };
 
-  const eliminarProducto = async (productoId) => {
+  const eliminarProducto = async (productoId, talle) => {
     try {
-      setActualizando(productoId);
+      setActualizando(`${productoId}-${talle}`);
       setError('');
       setMensaje('');
 
-      const respuesta = await api.delete(`/carrito/items/${productoId}`);
+      const respuesta = await api.delete(`/carrito/items/${productoId}`, {
+        params: talle ? { talle } : {}
+      });
       setCarrito(respuesta.data.carrito || respuesta.data);
       setMensaje('Producto eliminado del carrito.');
     } catch (error) {
@@ -247,14 +252,16 @@ const Carrito = () => {
                 const productoId = producto?._id;
                 const precio = producto?.precio || 0;
                 const subtotal = precio * item.cantidad;
-                const sinStock = producto?.stock === 0;
+                const talle = item.talle || null;
+                const stockItem = stockDeTalle(producto, talle);
+                const sinStock = stockItem === 0;
                 const bloqueado =
                   pagando ||
-                  actualizando === productoId ||
+                  actualizando === `${productoId}-${talle}` ||
                   actualizando === 'todos';
 
                 return (
-                  <article className="carrito-item" key={productoId}>
+                  <article className="carrito-item" key={`${productoId}-${talle}`}>
                     <div className="carrito-item__imagen">
                       <img
                         src={producto?.imagen || '/placeholder.png'}
@@ -269,13 +276,18 @@ const Carrito = () => {
                             {producto?.categoria || 'Producto'}
                           </span>
                           <h2>{producto?.nombre || 'Producto sin nombre'}</h2>
+                          {talle && (
+                            <span className="carrito-item__talle">
+                              Talle {talle}
+                            </span>
+                          )}
                         </div>
 
                         <button
                           className="carrito-eliminar"
                           type="button"
                           disabled={bloqueado}
-                          onClick={() => eliminarProducto(productoId)}
+                          onClick={() => eliminarProducto(productoId, talle)}
                           aria-label={`Eliminar ${producto?.nombre || 'producto'}`}
                         >
                           Eliminar
@@ -293,7 +305,9 @@ const Carrito = () => {
 
                       {sinStock && (
                         <p className="carrito-stock carrito-stock--agotado">
-                          Este producto está sin stock.
+                          {talle
+                            ? `El talle ${talle} está sin stock.`
+                            : 'Este producto está sin stock.'}
                         </p>
                       )}
 
@@ -304,7 +318,7 @@ const Carrito = () => {
                             type="button"
                             disabled={item.cantidad <= 1 || bloqueado}
                             onClick={() =>
-                              cambiarCantidad(productoId, item.cantidad - 1)
+                              cambiarCantidad(productoId, talle, item.cantidad - 1)
                             }
                             aria-label="Disminuir cantidad"
                           >
@@ -316,10 +330,10 @@ const Carrito = () => {
                           <button
                             type="button"
                             disabled={
-                              item.cantidad >= producto?.stock || bloqueado
+                              item.cantidad >= stockItem || bloqueado
                             }
                             onClick={() =>
-                              cambiarCantidad(productoId, item.cantidad + 1)
+                              cambiarCantidad(productoId, talle, item.cantidad + 1)
                             }
                             aria-label="Aumentar cantidad"
                           >

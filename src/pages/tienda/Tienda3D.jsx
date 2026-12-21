@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import api from '../../helpers/api';
 import { useAuth } from '../../context/AuthContext';
+import { usaTalles } from '../../helpers/talles';
 import './Tienda3D.css';
 
 const BASE = '/tienda3d/';
@@ -23,7 +24,7 @@ const sectores = [
     categoriaVisual: 'pelota'
   },
   {
-    valor: 'accesorios',
+    valor: 'botines',
     nombre: 'Botines',
     imagen: `${BASE}estante-botines.png`,
     archivos: Array.from({ length: 9 }, (_, i) => `botin${i + 1}.png`),
@@ -182,6 +183,11 @@ const buscarProductoVisual = (archivo) => {
 
   const agregarAlCarrito = async (producto) => {
     if (!producto) return;
+
+    if (usaTalles(producto.categoria)) {
+      navigate(`/tienda/${producto._id}`);
+      return;
+    }
 
     if (!autenticado) {
       navigate('/login', {
@@ -353,7 +359,7 @@ const buscarProductoVisual = (archivo) => {
                 </button>
 
                 <div className={`showroom-objetos showroom-objetos--${sector.categoriaVisual}`}>
-  {sector.valor === 'accesorios' ? (
+  {sector.valor === 'botines' ? (
     <div className="showroom-coming-soon">
       <div className="showroom-coming-soon__luz" />
 
@@ -482,7 +488,9 @@ const buscarProductoVisual = (archivo) => {
                           ? 'Agregando...'
                           : productoDetalle.stock <= 0
                             ? 'Sin stock'
-                            : 'Agregar al carrito'}
+                            : usaTalles(productoDetalle.categoria)
+                              ? 'Elegir talle'
+                              : 'Agregar al carrito'}
                       </button>
                     </>
                   ) : (

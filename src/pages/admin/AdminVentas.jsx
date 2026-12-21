@@ -351,7 +351,10 @@ const AdminVentas = () => {
                     <tbody>
                       {(ordenSeleccionada.items || []).map((item, indice) => (
                         <tr key={item._id || item.producto || indice}>
-                          <td>{item.nombre}</td>
+                          <td>
+                            {item.nombre}
+                            {item.talle ? ` (Talle ${item.talle})` : ''}
+                          </td>
                           <td>{item.cantidad}</td>
                           <td>{formatearPrecio(item.precioUnitario)}</td>
                           <td>
