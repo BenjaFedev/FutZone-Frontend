@@ -1,72 +1,111 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import api from '../../helpers/api';
 import { useAuth } from '../../context/AuthContext';
 import './Tienda3D.css';
 
+const BASE = '/tienda3d/';
+
 const sectores = [
-  { valor: 'indumentaria', nombre: 'Camisetas', clase: 'showroom-sector--camisetas' },
-  { valor: 'pelotas', nombre: 'Pelotas', clase: 'showroom-sector--pelotas' },
-  { valor: 'accesorios', nombre: 'Botines', clase: 'showroom-sector--botines' }
+  {
+    valor: 'indumentaria',
+    nombre: 'Camisetas',
+    imagen: `${BASE}estante-camisetas.png`,
+    archivos: ['river.png', 'arg.png', 'boca.png', 'inde.png', 'barca.png', 'real.png'],
+    categoriaVisual: 'camiseta'
+  },
+  {
+    valor: 'pelotas',
+    nombre: 'Pelotas',
+    imagen: `${BASE}estante-pelotas.png`,
+    archivos: Array.from({ length: 9 }, (_, i) => `pelota${i + 1}.png`),
+    categoriaVisual: 'pelota'
+  },
+  {
+    valor: 'accesorios',
+    nombre: 'Botines',
+    imagen: `${BASE}estante-botines.png`,
+    archivos: Array.from({ length: 9 }, (_, i) => `botin${i + 1}.png`),
+    categoriaVisual: 'botin'
+  }
 ];
 
 const Tienda3D = () => {
+  const showroomRef = useRef(null);
+
+  const [vista, setVista] = useState('showroom');
+  const [sectorActivo, setSectorActivo] = useState(0);
+  const [productoActivo, setProductoActivo] = useState(null);
   const [productos, setProductos] = useState([]);
-  const [busqueda, setBusqueda] = useState('');
-  const [busquedaAplicada, setBusquedaAplicada] = useState('');
-  const [categoria, setCategoria] = useState('');
-  const [orden, setOrden] = useState('');
   const [cargando, setCargando] = useState(false);
   const [agregando, setAgregando] = useState(null);
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
+  const [pantallaCompleta, setPantallaCompleta] = useState(false);
+  const [direccionSlider, setDireccionSlider] = useState('derecha');
 
   const { autenticado } = useAuth();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const demora = setTimeout(() => {
-      setBusquedaAplicada(busqueda.trim());
-    }, 400);
-
-    return () => clearTimeout(demora);
-  }, [busqueda]);
+  const sector = sectores[sectorActivo];
 
   useEffect(() => {
-    if (!categoria) {
-      setProductos([]);
-      setCargando(false);
-      return;
-    }
+    const actualizarPantalla = () => {
+      const activo = document.fullscreenElement === showroomRef.current;
+      setPantallaCompleta(activo);
+
+      document.body.classList.toggle(
+        'showroom-fullscreen-activo',
+        activo
+      );
+    };
+
+    document.addEventListener('fullscreenchange', actualizarPantalla);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', actualizarPantalla);
+      document.body.classList.remove('showroom-fullscreen-activo');
+    };
+  }, []);
+
+  useEffect(() => {
+    if (vista !== 'estante') return;
 
     const cargarProductos = async () => {
       try {
         setCargando(true);
         setError('');
-        setMensaje('');
-
-        const parametros = { categoria };
-
-        if (busquedaAplicada) parametros.q = busquedaAplicada;
-        if (orden === 'precio_asc') parametros.orden = 'precio_asc';
 
         const respuesta = await api.get('/productos', {
-          params: parametros
+          params: { categoria: sector.valor }
         });
 
         const lista = respuesta.data.productos || respuesta.data;
+
         setProductos(Array.isArray(lista) ? lista : []);
-      } catch (error) {
+      } catch (err) {
         setProductos([]);
-        setError(error.mensaje || 'No se pudieron cargar los productos.');
+        setError(
+          err.mensaje || 'No se pudieron cargar los productos de este sector.'
+        );
       } finally {
         setCargando(false);
       }
     };
 
     cargarProductos();
-  }, [categoria, busquedaAplicada, orden]);
+  }, [vista, sector.valor]);
+
+  useEffect(() => {
+    const cerrarConEscape = (e) => {
+      if (e.key === 'Escape') setProductoActivo(null);
+    };
+
+    window.addEventListener('keydown', cerrarConEscape);
+
+    return () => window.removeEventListener('keydown', cerrarConEscape);
+  }, []);
 
   const formatearPrecio = (precio) =>
     Number(precio || 0).toLocaleString('es-AR', {
@@ -75,13 +114,75 @@ const Tienda3D = () => {
       maximumFractionDigits: 0
     });
 
-  const productosOrdenados = [...productos].sort((a, b) => {
-    if (orden === 'precio_desc') return b.precio - a.precio;
-    if (orden === 'nombre') return a.nombre.localeCompare(b.nombre);
-    return 0;
+  const alternarPantallaCompleta = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await showroomRef.current?.requestFullscreen();
+      }
+    } catch (err) {
+      console.error('No se pudo activar pantalla completa:', err);
+    }
+  };
+
+  const entrarAlSector = (indice) => {
+    setSectorActivo(indice);
+    setVista('estante');
+    setProductoActivo(null);
+    setError('');
+    setMensaje('');
+  };
+
+  const cambiarSector = (direccion) => {
+    setDireccionSlider(direccion === 1 ? 'derecha' : 'izquierda');
+
+    setSectorActivo((actual) =>
+      (actual + direccion + sectores.length) % sectores.length
+    );
+
+    setProductoActivo(null);
+    setError('');
+    setMensaje('');
+  };
+
+  const volverAlShowroom = () => {
+    setVista('showroom');
+    setProductoActivo(null);
+    setError('');
+    setMensaje('');
+  };
+const buscarProductoVisual = (archivo) => {
+  const nombres = {
+    'river.png': 'river',
+    'arg.png': 'argentina',
+    'boca.png': 'boca',
+    'inde.png': 'independiente',
+    'barca.png': 'barcelona',
+    'real.png': 'real madrid'
+  };
+
+  const nombreBuscado = nombres[archivo];
+
+  if (!nombreBuscado) return null;
+
+  return productos.find((producto) =>
+    producto.nombre.toLowerCase().includes(nombreBuscado)
+  ) || null;
+};
+  const elegirProductoVisual = (archivo, indice) => {
+  const productoReal = buscarProductoVisual(archivo);
+
+  setProductoActivo({
+    archivo,
+    producto: productoReal,
+    indice
   });
+};
 
   const agregarAlCarrito = async (producto) => {
+    if (!producto) return;
+
     if (!autenticado) {
       navigate('/login', {
         state: {
@@ -90,6 +191,7 @@ const Tienda3D = () => {
           }
         }
       });
+
       return;
     }
 
@@ -104,105 +206,63 @@ const Tienda3D = () => {
       });
 
       setMensaje(`${producto.nombre} agregado al carrito.`);
-    } catch (error) {
-      setError(error.mensaje || 'No se pudo agregar el producto al carrito.');
+    } catch (err) {
+      setError(err.mensaje || 'No se pudo agregar el producto al carrito.');
     } finally {
       setAgregando(null);
     }
   };
 
-  const volverAlShowroom = () => {
-    setCategoria('');
-    setBusqueda('');
-    setBusquedaAplicada('');
-    setOrden('');
-    setError('');
-    setMensaje('');
+  const nombreVisual = (archivo) => {
+    const nombre = archivo.replace('.png', '');
+
+    const nombres = {
+      river: 'Camiseta River Plate',
+      boca: 'Camiseta Boca Juniors',
+      real: 'Camiseta Real Madrid',
+      barca: 'Camiseta Barcelona',
+      inde: 'Camiseta Independiente',
+      arg: 'Camiseta Argentina'
+    };
+
+    if (nombres[nombre]) return nombres[nombre];
+    if (nombre.startsWith('botin')) return `Botín FutZone ${nombre.replace('botin', '')}`;
+    if (nombre.startsWith('pelota')) return `Pelota FutZone ${nombre.replace('pelota', '')}`;
+
+    return nombre;
   };
 
-  const sectorSeleccionado = sectores.find(
-    (sector) => sector.valor === categoria
-  );
+  const productoDetalle = productoActivo?.producto;
+  const archivoDetalle = productoActivo?.archivo;
 
   return (
     <main className="showroom-page">
       <div className="showroom-contenedor">
-        <header className="showroom-encabezado">
-  <div>
-    <span className="showroom-etiqueta">
-      FUTZONE · TIENDA INTERACTIVA
-    </span>
+        <section
+          ref={showroomRef}
+          className={`showroom-experiencia ${
+            pantallaCompleta ? 'showroom-experiencia--fullscreen' : ''
+          }`}
+        >
+          <header className="showroom-panel">
+            <div className="showroom-panel__texto">
+              <span className="showroom-etiqueta">
+                FUTZONE · TIENDA INTERACTIVA
+              </span>
 
-    <h1>Viví el fútbol.</h1>
+              <h1>
+                {vista === 'showroom' ? 'Elegí tu sector' : sector.nombre}
+              </h1>
 
-    <p>
-      Explorá nuestro showroom y encontrá todo lo que necesitás
-      para jugar.
-    </p>
-  </div>
-
-  <div className="showroom-encabezado__acciones">
-    <Link
-      className="tienda-boton tienda-boton--verde"
-      to="/tienda"
-    >
-      Volver a tienda 2D
-    </Link>
-
-    <Link className="showroom-carrito" to="/carrito">
-      🛒 Ver carrito
-    </Link>
-  </div>
-</header>
-
-        {!categoria ? (
-          <section className="showroom-experiencia">
-            <div className="showroom-instrucciones">
-              <span>EXPLORÁ LA TIENDA</span>
-              <h2>Elegí tu sector</h2>
               <p>
-                Hacé clic en los sectores del showroom para descubrir
-                nuestros productos.
+                {vista === 'showroom'
+                  ? 'Explorá nuestro showroom y descubrí todo lo que necesitás para jugar.'
+                  : 'Seleccioná un producto del estante para ver sus detalles.'}
               </p>
             </div>
 
-            <div className="showroom-escena">
-              <img
-                className="showroom-imagen"
-                src="/tienda3d/tienda3d.png"
-                alt="Showroom FutZone con sectores de camisetas, pelotas y botines"
-              />
-
-              {sectores.map((sector) => (
-                <button
-                  key={sector.valor}
-                  type="button"
-                  className={`showroom-sector ${sector.clase}`}
-                  onClick={() => {
-                    setCategoria(sector.valor);
-                    setBusqueda('');
-                    setBusquedaAplicada('');
-                    setOrden('');
-                    setError('');
-                    setMensaje('');
-                  }}
-                >
-                  <span className="showroom-sector__punto" />
-                  {sector.nombre}
-                  <span className="showroom-sector__flecha">↗</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="showroom-pie">
-              <span>FUTZONE STORE</span>
-              <span>Equipate para el próximo partido</span>
-            </div>
-          </section>
-        ) : (
-          <section className="showroom-catalogo">
-            <div className="showroom-catalogo__encabezado">
-              <div>
+            <div className="showroom-panel__acciones">
+              {vista === 'estante' && (
                 <button
                   type="button"
                   className="showroom-volver"
@@ -210,177 +270,242 @@ const Tienda3D = () => {
                 >
                   ← Volver al showroom
                 </button>
-
-                <span className="showroom-etiqueta">
-                  SECTOR SELECCIONADO
-                </span>
-
-                <h2>{sectorSeleccionado?.nombre}</h2>
-
-                <p>
-                  Explorá los productos disponibles en este sector.
-                </p>
-              </div>
+              )}
 
               <Link className="showroom-carrito" to="/carrito">
                 🛒 Ver carrito
               </Link>
+
+              <button
+                type="button"
+                className="showroom-fullscreen-boton"
+                onClick={alternarPantallaCompleta}
+              >
+                {pantallaCompleta ? '✕ Salir' : '⛶ Expandir'}
+              </button>
             </div>
+          </header>
 
-            <section className="showroom-herramientas">
-              <label className="showroom-busqueda">
-                <span aria-hidden="true">⌕</span>
-
-                <input
-                  type="search"
-                  placeholder="Buscar productos..."
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                  aria-label="Buscar productos"
+          <div className={`showroom-escena showroom-escena--${vista}`}>
+            {vista === 'showroom' ? (
+              <>
+                <img
+                  className="showroom-imagen"
+                  src={`${BASE}tienda3d.png`}
+                  alt="Showroom FutZone"
                 />
-              </label>
 
-              <label className="showroom-orden">
-                <span>Ordenar por</span>
+                <div className="showroom-escena__sombra" />
 
-                <select
-                  value={orden}
-                  onChange={(e) => setOrden(e.target.value)}
-                  aria-label="Ordenar productos"
+                <button
+                  className="showroom-sector showroom-sector--camisetas"
+                  onClick={() => entrarAlSector(0)}
                 >
-                  <option value="">Relevancia</option>
-                  <option value="precio_asc">Menor precio</option>
-                  <option value="precio_desc">Mayor precio</option>
-                  <option value="nombre">Nombre</option>
-                </select>
-              </label>
-            </section>
+                  <span className="showroom-sector__punto" />
+                  Camisetas ↗
+                </button>
 
-            {error && (
-              <div className="showroom-mensaje showroom-mensaje--error" role="alert">
-                {error}
-              </div>
-            )}
+                <button
+                  className="showroom-sector showroom-sector--pelotas"
+                  onClick={() => entrarAlSector(1)}
+                >
+                  <span className="showroom-sector__punto" />
+                  Pelotas ↗
+                </button>
 
-            {mensaje && (
-              <div className="showroom-mensaje showroom-mensaje--exito" role="status">
-                {mensaje}
-              </div>
-            )}
+                <button
+                  className="showroom-sector showroom-sector--botines"
+                  onClick={() => entrarAlSector(2)}
+                >
+                  <span className="showroom-sector__punto" />
+                  Botines ↗
+                </button>
+              </>
+            ) : (
+              <div
+                key={sector.valor}
+                className={`showroom-estante showroom-estante--${direccionSlider}`}
+              >
+                <img
+                  className="showroom-imagen showroom-imagen--estante"
+                  src={sector.imagen}
+                  alt={`Estante de ${sector.nombre}`}
+                />
 
-            {!cargando && productosOrdenados.length > 0 && (
-              <div className="showroom-resultados">
-                <h3>Productos</h3>
-
-                <span>
-                  {productosOrdenados.length}{' '}
-                  {productosOrdenados.length === 1
-                    ? 'producto'
-                    : 'productos'}
-                </span>
-              </div>
-            )}
-
-            {cargando ? (
-              <div className="showroom-estado" role="status">
-                <span className="showroom-cargando" aria-hidden="true" />
-                <p>Cargando productos...</p>
-              </div>
-            ) : productosOrdenados.length === 0 ? (
-              <div className="showroom-vacio">
-                <span>⚽</span>
-
-                <h3>
-                  {busquedaAplicada
-                    ? `No encontramos productos para "${busquedaAplicada}"`
-                    : 'No hay productos disponibles'}
-                </h3>
-
-                <p>Probá con otra búsqueda.</p>
+                <div className="showroom-escena__sombra" />
 
                 <button
                   type="button"
-                  className="showroom-boton showroom-boton--verde"
-                  onClick={() => setBusqueda('')}
+                  className="showroom-slider showroom-slider--anterior"
+                  onClick={() => cambiarSector(-1)}
+                  aria-label="Estante anterior"
                 >
-                  Limpiar búsqueda
+                  ‹
                 </button>
-              </div>
-            ) : (
-              <div className="showroom-productos">
-                {productosOrdenados.map((producto) => (
-                  <article className="showroom-producto" key={producto._id}>
-                    <Link
-                      className="showroom-producto__imagen"
-                      to={`/tienda/${producto._id}`}
-                      aria-label={`Ver ${producto.nombre}`}
-                    >
-                      <img
-                        src={producto.imagen || '/placeholder.png'}
-                        alt={producto.nombre}
-                        loading="lazy"
-                      />
 
-                      <span className="showroom-producto__categoria">
-                        {producto.categoria === 'accesorios'
-                          ? 'Botines'
-                          : producto.categoria}
-                      </span>
-                    </Link>
+                <button
+                  type="button"
+                  className="showroom-slider showroom-slider--siguiente"
+                  onClick={() => cambiarSector(1)}
+                  aria-label="Estante siguiente"
+                >
+                  ›
+                </button>
 
-                    <div className="showroom-producto__contenido">
-                      <h3>{producto.nombre}</h3>
+                <div className={`showroom-objetos showroom-objetos--${sector.categoriaVisual}`}>
+  {sector.valor === 'accesorios' ? (
+    <div className="showroom-coming-soon">
+      <div className="showroom-coming-soon__luz" />
 
-                      <div className="showroom-producto__stock">
-                        <span
-                          className={
-                            producto.stock > 0
-                              ? 'showroom-stock showroom-stock--disponible'
-                              : 'showroom-stock showroom-stock--agotado'
-                          }
-                        >
-                          {producto.stock > 0 ? 'En stock' : 'Sin stock'}
-                        </span>
+      <div className="showroom-coming-soon__contenido">
+        <span className="showroom-coming-soon__pelota">⚽</span>
 
-                        {producto.stock > 0 && (
-                          <span>{producto.stock} disponibles</span>
-                        )}
-                      </div>
+        <span className="showroom-coming-soon__marca">
+          FUTZONE · STORE
+        </span>
 
-                      <p className="showroom-producto__precio">
-                        {formatearPrecio(producto.precio)}
-                      </p>
+        <h2>
+          COMING
+          <span>SOON</span>
+        </h2>
 
-                      <div className="showroom-producto__acciones">
-                        <Link
-                          className="showroom-boton showroom-boton--borde"
-                          to={`/tienda/${producto._id}`}
-                        >
-                          Ver producto
-                        </Link>
+        <p>
+          Estamos preparando
+          <br />
+          algo increíble.
+        </p>
 
-                        <button
-                          className="showroom-boton showroom-boton--verde"
-                          type="button"
-                          disabled={
-                            producto.stock <= 0 ||
-                            agregando === producto._id
-                          }
-                          onClick={() => agregarAlCarrito(producto)}
-                        >
-                          {agregando === producto._id
-                            ? 'Agregando...'
-                            : producto.stock <= 0
-                              ? 'Sin stock'
-                              : 'Agregar al carrito'}
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                ))}
+        <div className="showroom-coming-soon__badge">
+          <span />
+          NUEVA COLECCIÓN EN CAMINO
+        </div>
+      </div>
+    </div>
+  ) : (
+    sector.archivos.map((archivo, indice) => {
+      const productoReal = productos[indice] || productos[0];
+
+      return (
+        <button
+          type="button"
+          key={archivo}
+          className="showroom-objeto"
+          style={{
+            '--objeto-indice': indice
+          }}
+          onClick={() => elegirProductoVisual(archivo, indice)}
+          aria-label={`Ver ${productoReal?.nombre || nombreVisual(archivo)}`}
+        >
+          <img
+            src={`${BASE}${archivo}`}
+            alt={nombreVisual(archivo)}
+            loading="lazy"
+          />
+        </button>
+      );
+    })
+  )}
+</div>
+
+                {cargando && (
+                  <div className="showroom-cargando-overlay">
+                    <span className="showroom-cargando" />
+                    <p>Cargando productos...</p>
+                  </div>
+                )}
               </div>
             )}
-          </section>
+          </div>
+
+          <footer className="showroom-pie">
+            <span>FUTZONE STORE</span>
+            <span>
+              {vista === 'showroom'
+                ? 'Equipate para el próximo partido'
+                : `${sector.nombre} · ${sectorActivo + 1} / ${sectores.length}`}
+            </span>
+          </footer>
+
+          {productoActivo && (
+            <div
+              className="showroom-detalle-overlay"
+              onClick={() => setProductoActivo(null)}
+            >
+              <section
+                className="showroom-detalle"
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Detalle del producto"
+              >
+                <button
+                  type="button"
+                  className="showroom-detalle__cerrar"
+                  onClick={() => setProductoActivo(null)}
+                  aria-label="Cerrar detalle"
+                >
+                  ×
+                </button>
+
+                <div className="showroom-detalle__visual">
+                  <img
+                    src={`${BASE}${archivoDetalle}`}
+                    alt={productoDetalle?.nombre || nombreVisual(archivoDetalle)}
+                  />
+                </div>
+
+                <div className="showroom-detalle__info">
+                  <span className="showroom-etiqueta">
+                    FUTZONE · PRODUCTO
+                  </span>
+
+                  <h2>
+                    {productoDetalle?.nombre || nombreVisual(archivoDetalle)}
+                  </h2>
+
+                  {productoDetalle ? (
+                    <>
+                      <strong className="showroom-detalle__precio">
+                        {formatearPrecio(productoDetalle.precio)}
+                      </strong>
+
+                      <button
+                        type="button"
+                        className="showroom-boton showroom-boton--verde showroom-detalle__agregar"
+                        disabled={
+                          productoDetalle.stock <= 0 ||
+                          agregando === productoDetalle._id
+                        }
+                        onClick={() => agregarAlCarrito(productoDetalle)}
+                      >
+                        {agregando === productoDetalle._id
+                          ? 'Agregando...'
+                          : productoDetalle.stock <= 0
+                            ? 'Sin stock'
+                            : 'Agregar al carrito'}
+                      </button>
+                    </>
+                  ) : (
+                    <p className="showroom-detalle__aviso">
+                      Estamos cargando la información de este producto.
+                    </p>
+                  )}
+                </div>
+              </section>
+            </div>
+          )}
+        </section>
+
+        {error && (
+          <div className="showroom-mensaje showroom-mensaje--error" role="alert">
+            {error}
+          </div>
+        )}
+
+        {mensaje && (
+          <div className="showroom-mensaje showroom-mensaje--exito" role="status">
+            {mensaje}
+          </div>
         )}
       </div>
     </main>
