@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { FaLeaf, FaUsers } from 'react-icons/fa';
+import { FaLeaf, FaUsers, FaArrowRight } from 'react-icons/fa';
 import { formatearPrecio } from '../../helpers/formatos';
 import { nombreTipo, maxJugadores, nombreSuperficie } from '../../helpers/canchas';
 import './CardCancha.css';
@@ -22,6 +22,7 @@ const CardCancha = ({ cancha }) => {
         <p className="card-cancha__precio">{formatearPrecio(cancha.precioHora)} / hora</p>
         <Link to={`/canchas/${cancha._id}`} className="boton boton-verde boton-ancho">
           Reservar
+          <FaArrowRight />
         </Link>
       </div>
     </article>
