@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Alert, Button, Container, Form, Spinner } from 'react-bootstrap';
 import api from '../../helpers/api';
+import { MENSAJE_PASSWORD, passwordValida } from '../../helpers/password';
+import RequisitosPassword from '../../components/auth/RequisitosPassword';
 import './Registro.css';
 
 const Registro = () => {
@@ -35,6 +37,11 @@ const Registro = () => {
 
     if (formulario.password !== formulario.confirmarPassword) {
       setError('Las contraseñas no coinciden.');
+      return;
+    }
+
+    if (!passwordValida(formulario.password, formulario.confirmarPassword)) {
+      setError(MENSAJE_PASSWORD);
       return;
     }
 
@@ -142,9 +149,6 @@ const Registro = () => {
             maxLength={40}
             required
           />
-          <Form.Text className="text-muted">
-            Debe tener entre 8 y 40 caracteres.
-          </Form.Text>
         </Form.Group>
 
         <Form.Group className="mb-4">
@@ -160,11 +164,16 @@ const Registro = () => {
           />
         </Form.Group>
 
+        <RequisitosPassword
+          password={formulario.password}
+          confirmacion={formulario.confirmarPassword}
+        />
+
         <Button
           type="submit"
           variant="primary"
           className="w-100"
-          disabled={cargando}
+          disabled={cargando || !passwordValida(formulario.password, formulario.confirmarPassword)}
         >
           {cargando ? (
             <>
