@@ -1,0 +1,123 @@
+.detalle__volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--verde);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.detalle__titulo {
+  margin: 0.75rem 0 2rem;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+}
+
+.detalle__grilla {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 1.5rem;
+}
+
+.detalle__tarjeta {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background-color: var(--tarjeta);
+}
+
+.detalle__imagen {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.detalle__nombre {
+  margin: 1rem 0 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.detalle__tipo {
+  margin: 0.2rem 0 1rem;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.detalle__dato {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.45rem;
+  font-size: 0.9rem;
+}
+
+.detalle__dato svg {
+  flex-shrink: 0;
+  color: var(--verde);
+}
+
+.detalle__precio {
+  margin: 0.75rem 0;
+  color: var(--verde);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.detalle__descripcion {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.detalle__etiqueta {
+  display: block;
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.detalle__fecha {
+  width: 100%;
+  max-width: 260px;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background-color: var(--fondo);
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 0.95rem;
+  color-scheme: dark;
+}
+
+.detalle__fecha:focus {
+  outline: none;
+  border-color: var(--verde);
+}
+
+.detalle__ayuda {
+  margin: 0.4rem 0 1.5rem;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.detalle__elegido {
+  margin: 1.5rem 0 1rem;
+  font-size: 0.9rem;
+}
+
+.detalle__reservar {
+  margin-top: auto;
+  padding-block: 0.9rem;
+  font-size: 1rem;
+}
+
+@media (max-width: 900px) {
+  .detalle__grilla {
+    grid-template-columns: 1fr;
+  }
+}

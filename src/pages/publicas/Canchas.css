@@ -1,0 +1,47 @@
+.canchas__encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.canchas__encabezado .titulo-seccion {
+  margin-bottom: 0;
+}
+
+.canchas__filtros {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.canchas__filtro {
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background-color: var(--tarjeta);
+  color: var(--texto-suave);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+}
+
+.canchas__filtro:hover {
+  border-color: var(--verde);
+  color: var(--texto);
+}
+
+.canchas__filtro--activo,
+.canchas__filtro--activo:hover {
+  border-color: var(--verde);
+  background-color: var(--verde);
+  color: var(--fondo);
+}
+
+.canchas__grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
