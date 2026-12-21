@@ -37,77 +37,83 @@ import AdminUsuarios from './pages/admin/AdminUsuarios';
 import AdminProductos from './pages/admin/AdminProductos';
 import AdminVentas from './pages/admin/AdminVentas';
 
+import Chatbot from './components/chatbot/Chatbot';
+
 const App = () => {
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<Inicio />} />
-        <Route path="/canchas" element={<Canchas />} />
-        <Route path="/canchas/:id" element={<DetalleCancha />} />
-        <Route path="/quienes-somos" element={<QuienesSomos />} />
-        <Route path="/contacto" element={<Contacto />} />
-        <Route path="/galeria" element={<Galeria />} />
+    <>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Inicio />} />
+          <Route path="/canchas" element={<Canchas />} />
+          <Route path="/canchas/:id" element={<DetalleCancha />} />
+          <Route path="/quienes-somos" element={<QuienesSomos />} />
+          <Route path="/contacto" element={<Contacto />} />
+          <Route path="/galeria" element={<Galeria />} />
 
-        <Route path="/login" element={<Login />} />
-        <Route path="/registro" element={<Registro />} />
-        <Route path="/verificar" element={<VerificarCodigo />} />
-        <Route path="/recuperar-password" element={<RecuperarPassword />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/registro" element={<Registro />} />
+          <Route path="/verificar" element={<VerificarCodigo />} />
+          <Route path="/recuperar-password" element={<RecuperarPassword />} />
 
-        <Route
-          path="/mis-reservas"
-          element={
-            <ProtectedRoute>
-              <MisReservas />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/mis-reservas"
+            element={
+              <ProtectedRoute>
+                <MisReservas />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/mis-compras"
-          element={
-            <ProtectedRoute>
-              <MisCompras />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/mis-compras"
+            element={
+              <ProtectedRoute>
+                <MisCompras />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/mi-cuenta"
-          element={
-            <ProtectedRoute>
-              <MiCuenta />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/mi-cuenta"
+            element={
+              <ProtectedRoute>
+                <MiCuenta />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route path="/tienda" element={<Tienda />} />
-        <Route path="/showroom" element={<Tienda3D />} />
-        <Route path="/tienda/:id" element={<DetalleProducto />} />
-        <Route path="/carrito" element={<Carrito />} />
+          <Route path="/tienda" element={<Tienda />} />
+          <Route path="/showroom" element={<Tienda3D />} />
+          <Route path="/tienda/:id" element={<DetalleProducto />} />
+          <Route path="/carrito" element={<Carrito />} />
 
-        <Route path="/pago-exitoso" element={<PagoExitoso />} />
-        <Route path="/pago-pendiente" element={<PagoPendiente />} />
-        <Route path="/pago-fallido" element={<PagoFallido />} />
+          <Route path="/pago-exitoso" element={<PagoExitoso />} />
+          <Route path="/pago-pendiente" element={<PagoPendiente />} />
+          <Route path="/pago-fallido" element={<PagoFallido />} />
 
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute admin>
-              <AdminLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route index element={<AdminResumen />} />
-          <Route path="usuarios" element={<AdminUsuarios />} />
-          <Route path="canchas" element={<AdminCanchas />} />
-          <Route path="reservas" element={<AdminReservas />} />
-          <Route path="productos" element={<AdminProductos />} />
-          <Route path="ventas" element={<AdminVentas />} />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute admin>
+                <AdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<AdminResumen />} />
+            <Route path="usuarios" element={<AdminUsuarios />} />
+            <Route path="canchas" element={<AdminCanchas />} />
+            <Route path="reservas" element={<AdminReservas />} />
+            <Route path="productos" element={<AdminProductos />} />
+            <Route path="ventas" element={<AdminVentas />} />
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
         </Route>
+      </Routes>
 
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+      <Chatbot />
+    </>
   );
 };
 
