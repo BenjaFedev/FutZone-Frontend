@@ -36,7 +36,7 @@ const Chatbot = () => {
     setCargando(true);
 
     try {
-      const respuesta = await fetch(`${API_URL}/api/chatbot`, {
+      const respuesta = await fetch(`${API_URL}/chatbot`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
