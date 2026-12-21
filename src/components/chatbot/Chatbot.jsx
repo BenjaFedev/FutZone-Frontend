@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState } from 'react';
 import './Chatbot.css';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  'https://futzone-backend-9cl9.onrender.com';
 
 const Chatbot = () => {
   const [abierto, setAbierto] = useState(false);
