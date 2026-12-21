@@ -1,13 +1,13 @@
 
-.fz-chatbot {
+.chatbot-container {
   position: fixed;
   right: 28px;
   bottom: 28px;
-  z-index: 9999;
+  z-index: 99999;
   font-family: inherit;
 }
 
-.fz-chat-toggle {
+.chatbot-toggle {
   width: 62px;
   height: 62px;
   border: 1px solid rgba(170, 255, 0, 0.5);
@@ -21,18 +21,12 @@
   transition: transform 0.25s, box-shadow 0.25s;
 }
 
-.fz-chat-toggle:hover {
+.chatbot-toggle:hover {
   transform: scale(1.07);
   box-shadow: 0 0 35px rgba(170, 255, 0, 0.4);
 }
 
-.fz-chat-toggle.active {
-  background: #171717;
-  color: #c5ff00;
-  border-color: #c5ff00;
-}
-
-.fz-chat-window {
+.chatbot-window {
   width: 360px;
   height: 490px;
   max-height: calc(100vh - 115px);
@@ -44,10 +38,10 @@
   border: 1px solid rgba(190, 255, 0, 0.25);
   border-radius: 20px;
   box-shadow: 0 15px 60px rgba(0, 0, 0, 0.6);
-  animation: fz-chat-open 0.22s ease-out;
+  animation: chatbot-open 0.22s ease-out;
 }
 
-.fz-chat-header {
+.chatbot-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -56,44 +50,24 @@
   border-bottom: 1px solid rgba(190, 255, 0, 0.12);
 }
 
-.fz-chat-brand {
+.chatbot-header div {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 5px;
 }
 
-.fz-chat-avatar {
-  width: 43px;
-  height: 43px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: #c5ff00;
-  font-size: 23px;
-}
-
-.fz-chat-header h3 {
-  margin: 0 0 5px;
+.chatbot-header strong {
   color: #fff;
   font-size: 17px;
   font-weight: 800;
 }
 
-.fz-chat-header span {
+.chatbot-header span {
   color: #a0a99a;
   font-size: 12px;
 }
 
-.fz-chat-header span i {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 5px;
-  border-radius: 50%;
-  background: #aaff00;
-}
-
-.fz-chat-close {
+.chatbot-header button {
   border: none;
   background: transparent;
   color: #aab1a5;
@@ -101,7 +75,7 @@
   cursor: pointer;
 }
 
-.fz-chat-messages {
+.chatbot-messages {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -110,7 +84,7 @@
   padding: 20px 16px;
 }
 
-.fz-chat-message {
+.chatbot-message {
   max-width: 85%;
   padding: 12px 15px;
   border-radius: 15px;
@@ -120,7 +94,7 @@
   overflow-wrap: anywhere;
 }
 
-.fz-chat-message.bot {
+.chatbot-message.assistant {
   align-self: flex-start;
   background: #20251d;
   border: 1px solid #30382b;
@@ -128,7 +102,7 @@
   border-bottom-left-radius: 4px;
 }
 
-.fz-chat-message.user {
+.chatbot-message.user {
   align-self: flex-end;
   background: #c5ff00;
   color: #111;
@@ -136,12 +110,7 @@
   border-bottom-right-radius: 4px;
 }
 
-.fz-chat-loading {
-  color: #aab1a5 !important;
-  font-style: italic;
-}
-
-.fz-chat-form {
+.chatbot-form {
   display: flex;
   gap: 10px;
   padding: 14px;
@@ -149,7 +118,7 @@
   border-top: 1px solid #292e25;
 }
 
-.fz-chat-form input {
+.chatbot-form input {
   flex: 1;
   min-width: 0;
   padding: 13px;
@@ -161,39 +130,30 @@
   font-size: 13px;
 }
 
-.fz-chat-form input:focus {
+.chatbot-form input:focus {
   border-color: #aaff00;
 }
 
-.fz-chat-form input::placeholder {
+.chatbot-form input::placeholder {
   color: #73796e;
 }
 
-.fz-chat-form button {
-  width: 44px;
-  height: 44px;
+.chatbot-form button {
+  padding: 0 16px;
   border: none;
   border-radius: 12px;
   background: #c5ff00;
   color: #101010;
-  font-size: 20px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.fz-chat-form button:disabled {
+.chatbot-form button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.fz-chat-footer {
-  padding: 8px;
-  background: #111411;
-  color: #656d60;
-  text-align: center;
-  font-size: 10px;
-}
-
-@keyframes fz-chat-open {
+@keyframes chatbot-open {
   from {
     opacity: 0;
     transform: translateY(15px) scale(0.97);
@@ -206,18 +166,18 @@
 }
 
 @media (max-width: 480px) {
-  .fz-chatbot {
+  .chatbot-container {
     right: 16px;
     bottom: 16px;
   }
 
-  .fz-chat-window {
+  .chatbot-window {
     width: calc(100vw - 32px);
     height: min(520px, calc(100dvh - 100px));
     margin-bottom: 14px;
   }
 
-  .fz-chat-toggle {
+  .chatbot-toggle {
     width: 56px;
     height: 56px;
   }
