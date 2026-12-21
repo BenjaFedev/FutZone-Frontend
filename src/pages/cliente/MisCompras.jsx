@@ -433,7 +433,10 @@ const MisCompras = () => {
 
                               <div className="compra-producto__info">
                                 <strong>{nombre}</strong>
-                                <span>{cantidad} unidades</span>
+                                <span>
+                                  {cantidad} unidades
+                                  {item.talle ? ` · Talle ${item.talle}` : ''}
+                                </span>
                                 <small>
                                   Unitario: {formatearPrecio(precio)}
                                 </small>

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Form, Button, Alert, Spinner } from 'react-bootstrap';
 import api from '../../helpers/api';
+import { MENSAJE_PASSWORD, passwordValida } from '../../helpers/password';
+import RequisitosPassword from '../../components/auth/RequisitosPassword';
 import './RecuperarPassword.css';
 
 const RecuperarPassword = () => {
@@ -44,13 +46,13 @@ const RecuperarPassword = () => {
         return;
       }
 
-      if (password.length < 8 || password.length > 40) {
-        setError('La contraseña debe tener entre 8 y 40 caracteres.');
+      if (password !== confirmarPassword) {
+        setError('Las contraseñas no coinciden.');
         return;
       }
 
-      if (password !== confirmarPassword) {
-        setError('Las contraseñas no coinciden.');
+      if (!passwordValida(password, confirmarPassword)) {
+        setError(MENSAJE_PASSWORD);
         return;
       }
     }
@@ -149,10 +151,6 @@ const RecuperarPassword = () => {
                   autoComplete="new-password"
                   required
                 />
-
-                <Form.Text>
-                  Debe tener entre 8 y 40 caracteres.
-                </Form.Text>
               </Form.Group>
 
               <Form.Group className="mb-3">
@@ -175,6 +173,11 @@ const RecuperarPassword = () => {
                   </div>
                 )}
               </Form.Group>
+
+              <RequisitosPassword
+                password={password}
+                confirmacion={confirmarPassword}
+              />
             </>
           )}
 

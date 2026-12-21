@@ -412,3 +412,13 @@
     height: 210px;
   }
 }
+.carrito-item__talle {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid rgb(61 220 74 / 45%);
+  border-radius: 999px;
+  color: var(--verde, #3ddc4a);
+  font-size: 0.78rem;
+  font-weight: 800;
+}

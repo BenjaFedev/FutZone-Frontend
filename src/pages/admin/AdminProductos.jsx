@@ -11,10 +11,12 @@ import {
   FaUndo
 } from 'react-icons/fa';
 import api from '../../helpers/api';
+import { TALLES, usaTalles } from '../../helpers/talles';
 import './AdminProductos.css';
 
 const categorias = [
   { valor: 'indumentaria', nombre: 'Indumentaria' },
+  { valor: 'botines', nombre: 'Botines' },
   { valor: 'pelotas', nombre: 'Pelotas' },
   { valor: 'bebidas', nombre: 'Bebidas' },
   { valor: 'accesorios', nombre: 'Accesorios' }
@@ -522,6 +524,13 @@ const AdminProductos = () => {
                               ? `${producto.stock} unidades`
                               : 'Sin stock'}
                           </span>
+                          {usaTalles(producto.categoria) && (
+                            <small className="productos-talles-resumen">
+                              {TALLES[producto.categoria]
+                                .map((talle) => `${talle}: ${producto.stockTalles?.[talle] ?? 0}`)
+                                .join(' · ')}
+                            </small>
+                          )}
                         </td>
 
                         <td>
@@ -641,6 +650,14 @@ const FormularioProducto = ({ producto, onCerrar, onGuardado }) => {
     destacado: producto?.destacado || false
   });
 
+  const [stockTalles, setStockTalles] = useState(() => ({ ...(producto?.stockTalles || {}) }));
+  const tieneTalles = usaTalles(datos.categoria);
+  const tallesCategoria = TALLES[datos.categoria] || [];
+  const totalTalles = tallesCategoria.reduce(
+    (total, talle) => total + Number(stockTalles[talle] || 0),
+    0
+  );
+
   const [imagen, setImagen] = useState(null);
   const [vistaPrevia, setVistaPrevia] = useState(producto?.imagen || '');
   const [errorImagen, setErrorImagen] = useState('');
@@ -662,6 +679,10 @@ const FormularioProducto = ({ producto, onCerrar, onGuardado }) => {
       ...actuales,
       [name]: type === 'checkbox' ? checked : value
     }));
+  };
+
+  const cambiarStockTalle = (talle, valor) => {
+    setStockTalles((actuales) => ({ ...actuales, [talle]: valor }));
   };
 
   const cambiarImagen = (evento) => {
@@ -708,18 +729,37 @@ const FormularioProducto = ({ producto, onCerrar, onGuardado }) => {
     }
 
     if (
-      !Number.isInteger(Number(datos.stock)) ||
-      Number(datos.stock) < 0
+      !tieneTalles &&
+      (!Number.isInteger(Number(datos.stock)) || Number(datos.stock) < 0)
     ) {
       setErrorGeneral('El stock debe ser un número entero mayor o igual a cero.');
+      return;
+    }
+
+    const talleInvalido = tieneTalles && tallesCategoria.find((talle) => {
+      const valor = Number(stockTalles[talle] || 0);
+      return !Number.isInteger(valor) || valor < 0;
+    });
+
+    if (talleInvalido) {
+      setErrorGeneral(`El stock del talle ${talleInvalido} debe ser un número entero mayor o igual a cero.`);
       return;
     }
 
     const formData = new FormData();
 
     Object.entries(datos).forEach(([campo, valor]) => {
+      if (campo === 'stock' && tieneTalles) return;
       formData.append(campo, String(valor));
     });
+
+    if (tieneTalles) {
+      const stockPorTalle = Object.fromEntries(
+        tallesCategoria.map((talle) => [talle, Number(stockTalles[talle] || 0)])
+      );
+
+      formData.append('stockTalles', JSON.stringify(stockPorTalle));
+    }
 
     if (imagen) {
       formData.append('imagen', imagen);
@@ -835,18 +875,40 @@ const FormularioProducto = ({ producto, onCerrar, onGuardado }) => {
               />
             </label>
 
-            <label className="productos-campo">
-              <span>Stock *</span>
-              <input
-                name="stock"
-                type="number"
-                min="0"
-                step="1"
-                required
-                value={datos.stock}
-                onChange={cambiarCampo}
-              />
-            </label>
+            {tieneTalles ? (
+              <div className="productos-campo productos-form__ancho">
+                <span>Stock por talle * <b className="productos-talles__total">Total: {totalTalles}</b></span>
+                <div className="productos-talles">
+                  {tallesCategoria.map((talle) => (
+                    <label key={talle} className="productos-talles__item">
+                      <span>{talle}</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        inputMode="numeric"
+                        aria-label={`Stock del talle ${talle}`}
+                        value={stockTalles[talle] ?? 0}
+                        onChange={(evento) => cambiarStockTalle(talle, evento.target.value)}
+                      />
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <label className="productos-campo">
+                <span>Stock *</span>
+                <input
+                  name="stock"
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  value={datos.stock}
+                  onChange={cambiarCampo}
+                />
+              </label>
+            )}
 
             <label className="productos-campo productos-form__ancho">
               <span>Descripción *</span>

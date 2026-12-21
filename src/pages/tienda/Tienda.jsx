@@ -3,11 +3,13 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import api from '../../helpers/api';
 import { useAuth } from '../../context/AuthContext';
+import { usaTalles } from '../../helpers/talles';
 import './Tienda.css';
 
 const categorias = [
   { valor: '', nombre: 'Todos' },
   { valor: 'indumentaria', nombre: 'Indumentaria' },
+  { valor: 'botines', nombre: 'Botines' },
   { valor: 'pelotas', nombre: 'Pelotas' },
   { valor: 'bebidas', nombre: 'Bebidas' },
   { valor: 'accesorios', nombre: 'Accesorios' }
@@ -123,7 +125,7 @@ const Tienda = () => {
             </span>
             <h1>Prepará tu próximo partido</h1>
             <p>
-              Encontrá pelotas, indumentaria y accesorios para jugar.
+              Encontrá pelotas, indumentaria, botines y accesorios para jugar.
             </p>
           </div>
           <Link to="/showroom" className="tienda-boton-showroom">
@@ -279,20 +281,29 @@ const Tienda = () => {
                       Ver producto
                     </Link>
 
-                    <button
-                      className="tienda-boton tienda-boton--verde"
-                      type="button"
-                      disabled={
-                        producto.stock <= 0 || agregando === producto._id
-                      }
-                      onClick={() => agregarAlCarrito(producto)}
-                    >
-                      {agregando === producto._id
-                        ? 'Agregando...'
-                        : producto.stock <= 0
-                          ? 'Sin stock'
-                          : 'Agregar al carrito'}
-                    </button>
+                    {usaTalles(producto.categoria) && producto.stock > 0 ? (
+                      <Link
+                        className="tienda-boton tienda-boton--verde"
+                        to={`/tienda/${producto._id}`}
+                      >
+                        Elegir talle
+                      </Link>
+                    ) : (
+                      <button
+                        className="tienda-boton tienda-boton--verde"
+                        type="button"
+                        disabled={
+                          producto.stock <= 0 || agregando === producto._id
+                        }
+                        onClick={() => agregarAlCarrito(producto)}
+                      >
+                        {agregando === producto._id
+                          ? 'Agregando...'
+                          : producto.stock <= 0
+                            ? 'Sin stock'
+                            : 'Agregar al carrito'}
+                      </button>
+                    )}
                   </div>
                 </div>
               </article>

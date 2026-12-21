@@ -1,0 +1,190 @@
+:root {
+  --vidrio: rgba(22, 34, 27, 0.55);
+  --vidrio-claro: rgba(255, 255, 255, 0.06);
+  --vidrio-borde: rgba(255, 255, 255, 0.12);
+  --brillo-verde: 0 0 0 1px rgba(61, 220, 74, 0.35), 0 10px 40px rgba(61, 220, 74, 0.12);
+}
+
+body {
+  background-color: #050806;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: -40px;
+  z-index: -2;
+  background: url('/fondo-estadio.jpg') center / cover no-repeat;
+  filter: blur(22px) brightness(0.45) saturate(1.2);
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 80% 0%, rgba(61, 220, 74, 0.18), transparent 45%),
+    linear-gradient(180deg, rgba(5, 8, 6, 0.35), rgba(5, 8, 6, 0.85));
+}
+
+body .menu {
+  padding-top: 1rem;
+  border-bottom: none;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+body .menu__contenido {
+  position: relative;
+  padding-inline: 1.5rem;
+  border: 1px solid rgba(61, 220, 74, 0.35);
+  border-radius: 20px;
+  background: var(--vidrio);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35), 0 0 30px rgba(61, 220, 74, 0.1);
+}
+
+body .card-cancha,
+body .inicio-producto,
+body .inicio-beneficio,
+body .inicio-llamado,
+body .contacto__formulario,
+body .contacto__canal,
+body .nosotros-valor,
+body .nosotros-integrante,
+body .galeria__foto {
+  border: 1px solid var(--vidrio-borde);
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+body .card-cancha {
+  padding: 0.9rem;
+}
+
+body .card-cancha:hover,
+body .inicio-producto:hover,
+body .inicio-beneficio:hover {
+  border-color: rgba(61, 220, 74, 0.6);
+  box-shadow: var(--brillo-verde);
+}
+
+body .card-cancha__imagen {
+  height: 200px;
+  border-radius: 14px;
+}
+
+body .card-cancha__nombre {
+  font-size: 1.2rem;
+}
+
+body .card-cancha__precio {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--vidrio-borde);
+  font-size: 1.05rem;
+}
+
+body .card-cancha .boton-verde,
+body .inicio-llamado .boton-verde {
+  border-radius: 12px;
+  background: linear-gradient(180deg, #5ef06a, #2fbf3b);
+  box-shadow: 0 6px 20px rgba(61, 220, 74, 0.3);
+}
+
+body .card-cancha .boton-verde svg {
+  transition: transform 0.2s;
+}
+
+body .card-cancha .boton-verde:hover svg {
+  transform: translateX(4px);
+}
+
+body .inicio-ver-todo {
+  margin-top: 0.25rem;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid rgba(61, 220, 74, 0.4);
+  border-radius: 999px;
+  background: rgba(61, 220, 74, 0.08);
+  backdrop-filter: blur(10px);
+}
+
+body .inicio-ver-todo:hover {
+  background: rgba(61, 220, 74, 0.16);
+  text-decoration: none;
+}
+
+body .inicio-producto__imagen {
+  margin: 0.6rem 0.6rem 0;
+  background: rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+body .carrusel__ventana {
+  border-color: var(--vidrio-borde);
+  border-radius: 22px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+body .footer {
+  border-top: 1px solid var(--vidrio-borde);
+  background: rgba(8, 12, 10, 0.7);
+  backdrop-filter: blur(16px);
+}
+
+@media (max-width: 640px) {
+  body .card-cancha__imagen {
+    height: 180px;
+  }
+}
+
+@media (max-width: 400px) {
+  body .inicio-seccion__encabezado {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  body .inicio-ver-todo {
+    margin: -0.75rem 0 1.25rem;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 900px) {
+  body .menu__enlaces {
+    top: calc(100% + 0.5rem);
+    border: 1px solid var(--vidrio-borde);
+    border-radius: 16px;
+    background: rgba(12, 18, 14, 0.94);
+    backdrop-filter: blur(18px);
+  }
+}
+
+@media (max-width: 640px) {
+  body .menu {
+    padding-top: 0.6rem;
+  }
+
+  body .menu__contenido {
+    width: calc(100% - 1.2rem);
+    padding-inline: 1rem;
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  body .menu__contenido {
+    gap: 0.4rem;
+    padding-inline: 0.5rem;
+  }
+
+  body .menu__acciones {
+    gap: 0.25rem;
+  }
+}

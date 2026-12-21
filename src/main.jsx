@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './index.css';
+import './estilos-vidrio.css';
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 
