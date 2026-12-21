@@ -47,7 +47,12 @@ const Chatbot = () => {
       const datos = await respuesta.json();
 
       if (!respuesta.ok) {
-        throw new Error(datos.message || datos.error || 'No se pudo obtener una respuesta');
+        throw new Error(
+          datos.respuesta ||
+          datos.message ||
+          datos.error ||
+          `Error del servidor: ${respuesta.status}`
+        );
       }
 
       setMensajes((prev) => [
@@ -57,12 +62,12 @@ const Chatbot = () => {
           content: datos.respuesta || 'No pude generar una respuesta.'
         }
       ]);
-    } catch {
+    } catch (error) {
       setMensajes((prev) => [
         ...prev,
         {
           role: 'assistant',
-          content: 'No pude conectarme con el servidor. Intentalo nuevamente.'
+          content: error.message || 'No pude conectarme con el servidor. Intentalo nuevamente.'
         }
       ]);
     } finally {
