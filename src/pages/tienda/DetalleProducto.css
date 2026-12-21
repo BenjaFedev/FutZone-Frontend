@@ -439,6 +439,64 @@
 
 
 
+.detalle-talles {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-bottom: 1.2rem;
+}
+
+.detalle-talles__titulo {
+  color: #87948b;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.detalle-talles__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.detalle-talle {
+  min-width: 52px;
+  height: 46px;
+  padding: 0 0.8rem;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 4%);
+  color: var(--texto, #f2f5f3);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+
+.detalle-talle:hover:not(:disabled) {
+  border-color: var(--verde, #3ddc4a);
+}
+
+.detalle-talle--activo {
+  border-color: var(--verde, #3ddc4a);
+  background: var(--verde, #3ddc4a);
+  color: #0b0f0d;
+}
+
+.detalle-talle--agotado {
+  color: #5c665f;
+  text-decoration: line-through;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.detalle-talles__ayuda {
+  color: #f5b84a;
+  font-size: 0.82rem;
+}
+
 .detalle-compra {
   display: flex;
   width: 100%;
@@ -820,6 +878,11 @@
 
 
 @media (max-width: 480px) {
+  .detalle-talle {
+    min-width: 48px;
+    flex: 1 0 48px;
+  }
+
   .detalle-migas {
     font-size: 0.72rem;
   }

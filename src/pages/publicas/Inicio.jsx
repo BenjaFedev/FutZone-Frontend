@@ -136,7 +136,7 @@ const Inicio = () => {
 
           <div className="inicio-productos">
             {productos.map((producto) => (
-              <Link key={producto._id} to="/tienda" className="inicio-producto">
+              <Link key={producto._id} to={`/tienda/${producto._id}`} className="inicio-producto">
                 <div className="inicio-producto__imagen">
                   {producto.imagen && <img src={producto.imagen} alt={producto.nombre} />}
                 </div>

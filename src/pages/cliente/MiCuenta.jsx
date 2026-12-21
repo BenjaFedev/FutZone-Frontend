@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Alert, Button, Container, Form, Spinner } from 'react-bootstrap';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../helpers/api';
+import { MENSAJE_PASSWORD, passwordValida } from '../../helpers/password';
+import RequisitosPassword from '../../components/auth/RequisitosPassword';
 
 const MiCuenta = () => {
   const { usuario, actualizarUsuario } = useAuth();
@@ -48,13 +50,13 @@ const MiCuenta = () => {
         return;
       }
 
-      if (passwordNueva.length < 8 || passwordNueva.length > 40) {
-        setError('La nueva contraseña debe tener entre 8 y 40 caracteres.');
+      if (passwordNueva !== confirmarPassword) {
+        setError('La nueva contraseña y su confirmación no coinciden.');
         return;
       }
 
-      if (passwordNueva !== confirmarPassword) {
-        setError('La nueva contraseña y su confirmación no coinciden.');
+      if (!passwordValida(passwordNueva, confirmarPassword)) {
+        setError(MENSAJE_PASSWORD);
         return;
       }
 
@@ -198,14 +200,6 @@ const MiCuenta = () => {
                 maxLength={40}
                 autoComplete="new-password"
               />
-              <Form.Text>
-                Debe tener entre 8 y 40 caracteres.
-              </Form.Text>
-              {validado && passwordNueva.length > 0 && passwordNueva.length < 8 && (
-                <div className="fz-mi-cuenta__error">
-                  La contraseña debe tener al menos 8 caracteres.
-                </div>
-              )}
             </Form.Group>
 
             <Form.Group className="mb-3">
@@ -224,6 +218,13 @@ const MiCuenta = () => {
                 </div>
               )}
             </Form.Group>
+
+            {(passwordNueva || confirmarPassword) && (
+              <RequisitosPassword
+                password={passwordNueva}
+                confirmacion={confirmarPassword}
+              />
+            )}
           </section>
 
           <Button

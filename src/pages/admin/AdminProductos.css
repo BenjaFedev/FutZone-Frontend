@@ -605,6 +605,43 @@
   grid-column: 1 / -1;
 }
 
+.productos-talles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.productos-talles__item {
+  display: grid;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.productos-talles__item > span {
+  color: var(--verde, #3ddc4a);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.productos-campo .productos-talles__item input {
+  min-height: 40px;
+  padding: 0.5rem 0.3rem;
+  text-align: center;
+}
+
+.productos-talles__total {
+  margin-left: 0.5rem;
+  color: var(--texto, #f2f5f3);
+}
+
+.productos-talles-resumen {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--texto-suave, #9aa59f);
+  font-size: 0.72rem;
+  white-space: normal;
+}
+
 .productos-form__imagen {
   display: grid;
   min-height: 150px;
@@ -761,6 +798,11 @@
 
   .productos-form__ancho {
     grid-column: auto;
+  }
+
+  .productos-talles {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.35rem;
   }
 
   .productos-modal__pie {

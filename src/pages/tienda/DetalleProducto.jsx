@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import api from '../../helpers/api';
 import { useAuth } from '../../context/AuthContext';
+import { TALLES, usaTalles, stockDeTalle } from '../../helpers/talles';
 import './DetalleProducto.css';
 
 const DetalleProducto = () => {
@@ -12,6 +13,7 @@ const DetalleProducto = () => {
 
   const [producto, setProducto] = useState(null);
   const [cantidad, setCantidad] = useState(1);
+  const [talle, setTalle] = useState('');
   const [cargando, setCargando] = useState(true);
   const [agregando, setAgregando] = useState(false);
   const [error, setError] = useState('');
@@ -27,6 +29,7 @@ const DetalleProducto = () => {
         const respuesta = await api.get(`/productos/${id}`);
         setProducto(respuesta.data.producto);
         setCantidad(1);
+        setTalle('');
       } catch (error) {
         setProducto(null);
         setError(
@@ -47,6 +50,17 @@ const DetalleProducto = () => {
       maximumFractionDigits: 0
     });
 
+  const tieneTalles = usaTalles(producto?.categoria);
+  const stockDisponible = stockDeTalle(producto, talle);
+  const faltaTalle = tieneTalles && !talle;
+
+  const elegirTalle = (nuevoTalle) => {
+    setTalle(nuevoTalle);
+    setCantidad(1);
+    setError('');
+    setMensaje('');
+  };
+
   const agregarAlCarrito = async () => {
     if (!autenticado) {
       navigate('/login', {
@@ -66,11 +80,12 @@ const DetalleProducto = () => {
 
       await api.post('/carrito/items', {
         productoId: producto._id,
-        cantidad
+        cantidad,
+        ...(tieneTalles ? { talle } : {})
       });
 
       setMensaje(
-        `${cantidad} unidad${cantidad > 1 ? 'es' : ''} de ${producto.nombre} agregada${cantidad > 1 ? 's' : ''} al carrito.`
+        `${cantidad} unidad${cantidad > 1 ? 'es' : ''} de ${producto.nombre}${tieneTalles ? ` talle ${talle}` : ''} agregada${cantidad > 1 ? 's' : ''} al carrito.`
       );
     } catch (error) {
       setError(
@@ -239,10 +254,48 @@ const DetalleProducto = () => {
 
               {producto.stock > 0 && (
                 <span className="detalle-stock__cantidad">
-                  {producto.stock} unidades disponibles
+                  {tieneTalles && talle
+                    ? `${stockDisponible} ${stockDisponible === 1 ? 'unidad' : 'unidades'} en talle ${talle}`
+                    : `${producto.stock} unidades disponibles`}
                 </span>
               )}
             </div>
+
+            {producto.stock > 0 && tieneTalles && (
+              <div className="detalle-talles">
+                <span className="detalle-talles__titulo">
+                  ELEGÍ TU TALLE
+                </span>
+
+                <div className="detalle-talles__lista" role="radiogroup" aria-label="Talles">
+                  {TALLES[producto.categoria].map((opcion) => {
+                    const stockOpcion = stockDeTalle(producto, opcion);
+                    const agotado = stockOpcion === 0;
+
+                    return (
+                      <button
+                        key={opcion}
+                        type="button"
+                        role="radio"
+                        aria-checked={talle === opcion}
+                        aria-label={agotado ? `Talle ${opcion}, sin stock` : `Talle ${opcion}`}
+                        className={`detalle-talle ${talle === opcion ? 'detalle-talle--activo' : ''} ${agotado ? 'detalle-talle--agotado' : ''}`}
+                        disabled={agotado}
+                        onClick={() => elegirTalle(opcion)}
+                      >
+                        {opcion}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {faltaTalle && (
+                  <span className="detalle-talles__ayuda">
+                    Elegí un talle para ver el stock y agregar al carrito.
+                  </span>
+                )}
+              </div>
+            )}
 
             {producto.stock > 0 && (
               <div className="detalle-compra">
@@ -258,7 +311,7 @@ const DetalleProducto = () => {
                     <button
                       type="button"
                       aria-label="Disminuir cantidad"
-                      disabled={cantidad <= 1}
+                      disabled={faltaTalle || cantidad <= 1}
                       onClick={() =>
                         setCantidad((actual) =>
                           Math.max(1, actual - 1)
@@ -272,7 +325,8 @@ const DetalleProducto = () => {
                       id="detalle-cantidad"
                       type="number"
                       min="1"
-                      max={producto.stock}
+                      max={stockDisponible}
+                      disabled={faltaTalle}
                       value={cantidad}
                       onChange={(e) => {
                         const valor = Number(e.target.value);
@@ -284,7 +338,7 @@ const DetalleProducto = () => {
 
                         if (Number.isInteger(valor)) {
                           setCantidad(
-                            Math.min(producto.stock, Math.max(1, valor))
+                            Math.min(stockDisponible, Math.max(1, valor))
                           );
                         }
                       }}
@@ -298,10 +352,10 @@ const DetalleProducto = () => {
                     <button
                       type="button"
                       aria-label="Aumentar cantidad"
-                      disabled={cantidad >= producto.stock}
+                      disabled={faltaTalle || cantidad >= stockDisponible}
                       onClick={() =>
                         setCantidad((actual) =>
-                          Math.min(producto.stock, actual + 1)
+                          Math.min(stockDisponible, actual + 1)
                         )
                       }
                     >
@@ -313,13 +367,15 @@ const DetalleProducto = () => {
                   <button
                     className="detalle-boton detalle-boton--verde detalle-agregar"
                     type="button"
-                    disabled={agregando || !cantidad || cantidad < 1}
+                    disabled={agregando || faltaTalle || !cantidad || cantidad < 1}
                     onClick={agregarAlCarrito}
                   >
                     <span>
                       {agregando
                         ? 'Agregando al carrito...'
-                        : 'AGREGAR AL CARRITO'}
+                        : faltaTalle
+                          ? 'ELEGÍ UN TALLE'
+                          : 'AGREGAR AL CARRITO'}
                     </span>
 
                     {!agregando && <span className="detalle-agregar__flecha">↗</span>}
